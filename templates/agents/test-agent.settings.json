@@ -5,7 +5,6 @@
       "Read(./src/**)",
       "Read(./<other source folders>/**)",
       "Edit(./src/**)",
-      "Write(./src/**)",
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(~/.ssh/**)"
@@ -13,7 +12,6 @@
     "allow": [
       "Read(./tests/acceptance/**)",
       "Edit(./tests/acceptance/**)",
-      "Write(./tests/acceptance/**)",
       "Read(./testkit/**)",
       "Read(./docs/**)",
       "Bash(npm run test:acceptance)",
