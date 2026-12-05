@@ -64,7 +64,7 @@ Read every chapter in [guide/](guide/) and every file in [templates/](templates/
 - the project's test suite: the mandatory kinds from [chapter 6](guide/06-testing.md) with the project's tools, plus the optional kinds the team chooses;
 - the deployment path: environments, what CI deploys on its own, how a change is rolled back.
 
-**2. Set up the person's machine.** Schedule the morning review in the system scheduler at the chosen hour, with a second trigger at logon for days when the machine was off ([chapter 3](guide/03-morning-review.md)). The scheduled job starts the coding agent with the morning review instructions. Write those instructions from chapter 3 into the agent's user-level configuration, together with the decision log folder and the JSON format in [templates/decision-log.schema.json](templates/decision-log.schema.json). Personal preferences, such as the order of projects in the briefing, go to the agent's local memory and nowhere else.
+**2. Set up the person's machine.** Fill in [templates/agents/morning-review.md](templates/agents/morning-review.md) and put it into the agent's user-level configuration. Schedule its first run in the system scheduler at the chosen hour, with a second trigger at logon for days when the machine was off. The scheduled run may read the sources and write local files, and has no permission to post to shared systems. Personal preferences, such as the order of projects in the briefing, go to the agent's local memory and nowhere else.
 
 **3. Set up the project's wiki workspace.** Create a `plans/` folder and pages for the project rules, the test suite and the deployment path, filled in with the answers from step 1. Templates for end states and roadmaps are [templates/end-state.md](templates/end-state.md) and [templates/roadmap.md](templates/roadmap.md).
 
@@ -76,10 +76,12 @@ Read every chapter in [guide/](guide/) and every file in [templates/](templates/
 - Add a CI job that runs every mandatory kind of test on pull requests, mutation tests on changed code only.
 - Set a separate git author name for the test agent.
 
-**5. Write the agent definitions** in the format the coding agent uses for subagents, for example `.claude/agents/`:
+**5. Add the agent definitions** from [templates/agents/](templates/agents/) to the folder the coding agent reads subagents from, for example `.claude/agents/`, and fill in their settings:
 
-- the test agent, which writes acceptance tests from the end state on the wiki and has no read access to the implementation ([chapter 6](guide/06-testing.md));
-- four review agents for bugs, security, conformance with the end state and architecture, and one verifier ([chapter 7](guide/07-pull-request.md)). Each finding names a file, a line and a failure scenario; the verifier gets the finding and the code without the reviewer's reasoning.
+- `test-agent.md`, which writes acceptance tests from the end state and has no read access to the implementation;
+- `review.md`, which the reviewer starts for the second pass, with the four review agents `reviewer-bugs.md`, `reviewer-security.md`, `reviewer-end-state.md` and `reviewer-architecture.md`, and `verifier.md`.
+
+Paste the content of `finding-format.md` into each reviewer file and the verifier instead of copying it as a separate file, since a subagent folder treats every file as an agent. Agents other than Claude Code use the same text in their own subagent format.
 
 **6. Configure permissions** for the four limits of autonomy ([chapter 8](guide/08-autonomy-limits.md)): no production credentials in the agent's environment, a protected `main` branch, and ask-first rules in the agent's permission settings for deletion, paid services, security changes and publishing.
 

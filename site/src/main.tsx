@@ -14,7 +14,7 @@ import { attachMakigamiHover } from '../../diagrams/makigami-hover.js';
 const REPO = 'https://github.com/object-pl/object-engineering';
 
 const guideFiles = import.meta.glob('../../guide/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const templateFiles = import.meta.glob('../../templates/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const templateFiles = import.meta.glob('../../templates/**/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 type Chapter = {
   id: string;
@@ -89,9 +89,9 @@ function Templates() {
   const files = Object.entries(templateFiles).sort(([a], [b]) => a.localeCompare(b));
   return (
     <>
-      <Markdown source="Copy these files into a repository or onto the project wiki and replace the values in angle brackets. `AGENTS.md` goes into the repository root; the other templates are pages on the wiki and the pull request description." />
+      <Markdown source="Copy these files into a repository, onto the project wiki or into the agent configuration, and replace the values in angle brackets. `AGENTS.md` goes into the repository root. The end state and the roadmap are pages on the wiki, and `pull-request.md` is the pull request description. The files in `agents/` are agent definitions: the morning review goes into one person's user-level configuration, the others into the repository. The README lists the order in which an agent sets all of this up." />
       {files.map(([path, code]) => {
-        const name = path.split('/').pop()!;
+        const name = path.replace(/^.*\/templates\//, '');
         return <TemplateFile key={name} name={name} code={code} />;
       })}
     </>

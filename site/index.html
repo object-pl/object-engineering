@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>object-engineering: working with agents on pull requests of 10,000 lines</title>
+  <script>
+    // Dark is the default here; a choice made with the theme switch is kept.
+    var theme = (document.cookie.match(/(?:^|;\s*)object-theme=(light|dark)/) || [])[1];
+    try {
+      theme = theme || localStorage.getItem('object-theme');
+      if (theme !== 'light' && theme !== 'dark') localStorage.setItem('object-theme', (theme = 'dark'));
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+  </script>
+  <style>html, body, #root { margin: 0; height: 100%; }</style>
   <meta name="description" content="A working method for people and agents when one pull request has 10,000 lines or more. MIT licensed." />
 </head>
 <body>
