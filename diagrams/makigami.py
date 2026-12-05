@@ -55,6 +55,40 @@ HTML_SHELL = """<!DOCTYPE html>
       </article>
     </div>
   </main>
+  <script>
+    // Hover over a connection or its label: highlight the source, the connection and the target.
+    // Hover over a box: highlight the box, every connection to and from it, and the boxes at the other ends.
+    for (const svg of document.querySelectorAll(".mk-scroll svg")) {
+      const flows = [...svg.querySelectorAll(".mk-flow")];
+      const mark = (el) => el && el.classList.add("mk-on");
+      const step = (id) => svg.querySelector(`.mk-step[data-step="${id}"]`);
+      const show = (list) => {
+        svg.classList.add("mk-focus");
+        for (const f of list) {
+          mark(f);
+          mark(svg.querySelector(`.mk-label[data-flow="${f.dataset.flow}"]`));
+          mark(step(f.dataset.src));
+          mark(step(f.dataset.dst));
+          const line = f.querySelector(".mk-line");
+          line.setAttribute("marker-end", line.getAttribute("marker-end").replace("#arrow-", "#arrow-hl-"));
+        }
+      };
+      const off = () => {
+        svg.classList.remove("mk-focus");
+        for (const el of svg.querySelectorAll(".mk-on")) el.classList.remove("mk-on");
+        for (const l of svg.querySelectorAll(".mk-line")) l.setAttribute("marker-end", l.getAttribute("marker-end").replace("#arrow-hl-", "#arrow-"));
+      };
+      for (const el of svg.querySelectorAll(".mk-flow, .mk-label")) {
+        el.addEventListener("mouseenter", () => show(flows.filter((f) => f.dataset.flow === el.dataset.flow)));
+        el.addEventListener("mouseleave", off);
+      }
+      for (const el of svg.querySelectorAll(".mk-step")) {
+        const id = el.dataset.step;
+        el.addEventListener("mouseenter", () => { show(flows.filter((f) => f.dataset.src === id || f.dataset.dst === id)); mark(el); });
+        el.addEventListener("mouseleave", off);
+      }
+    }
+  </script>
   <script type="module">
     import { mountThemeToggles } from 'https://themes.apps.object.pl/api/kit/theme/themeToggle.js';
     mountThemeToggles();
@@ -217,7 +251,16 @@ svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
     "<defs>",
     f'<marker id="arrow-{THEME}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{ARROW}"/></marker>',
+    f'<marker id="arrow-hl-{THEME}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fc9a22"/></marker>',
     "</defs>",
+    "<style>"
+    ".mk-flow,.mk-label,.mk-step{cursor:pointer}"
+    ".mk-focus .mk-flow,.mk-focus .mk-label,.mk-focus .mk-step{opacity:.22;transition:opacity .12s}"
+    ".mk-focus .mk-on{opacity:1}"
+    ".mk-on .mk-line{stroke:#fc9a22;stroke-width:2.4}"
+    ".mk-on .mk-box,.mk-on .mk-label-box{stroke:#fc9a22;stroke-width:2}"
+    "@media (prefers-reduced-motion: reduce){.mk-focus *{transition:none}}"
+    "</style>",
     f'<rect width="{W}" height="{H}" fill="{BG}"/>',
 ]
 
@@ -245,7 +288,7 @@ for c in range(len(COLUMNS) + 1):
 # run along the column gutter, enter the target through the gap row next to it.
 GAP = (LANE_H - BOX_H) / 2
 labels = []
-for src, dst, label, off in FLOWS:
+for fi, (src, dst, label, off) in enumerate(FLOWS):
     s_, d_ = steps[src], steps[dst]
     sx, sy = box(s_)
     tx, ty = box(d_)
@@ -274,8 +317,12 @@ for src, dst, label, off in FLOWS:
             if abs(gx - scx) < 120:
                 lx = scx + (80 if gx >= scx else -80)
     path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    svg.append(f'<path d="{path}" fill="none" stroke="{ARROW}" stroke-width="1.2" marker-end="url(#arrow-{THEME})"/>')
-    labels.append((pts, label))
+    svg.append(
+        f'<g class="mk-flow" data-flow="{fi}" data-src="{src}" data-dst="{dst}">'
+        f'<path class="mk-hit" d="{path}" fill="none" stroke="transparent" stroke-width="12"/>'
+        f'<path class="mk-line" d="{path}" fill="none" stroke="{ARROW}" stroke-width="1.2" marker-end="url(#arrow-{THEME})"/></g>'
+    )
+    labels.append((pts, label, fi))
 
 # boxes
 for sid, lane, col, text in STEPS:
@@ -283,11 +330,13 @@ for sid, lane, col, text in STEPS:
     kind = lane_kind[lane]
     stroke = AGENT_STROKE if kind == "agent" else (SYSTEM_STROKE if kind == "system" else HUMAN_STROKE)
     fill = BOX
-    svg.append(f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>')
+    svg.append(f'<g class="mk-step" data-step="{sid}">')
+    svg.append(f'<rect class="mk-box" x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>')
     lines = wrap(text, 23)
     svg.append(text_lines(x + 8, y + 17, lines, 11.5, TEXT, 400))
     if sid in LOOPS:
         svg.append(text_lines(x + 8, y + 17 + 15 * len(lines) + 4, wrap(f"↺ {LOOPS[sid]}", 26), 9.5, LOOP, 500, MONO))
+    svg.append("</g>")
 
 # flow labels on top: try positions along each horizontal segment, skip spots that hit a box or a placed label
 box_rects = [(*box(st), BOX_W, BOX_H) for st in STEPS]
@@ -305,7 +354,7 @@ def hlen(item):
     return (len(hs), sum(hs))
 
 
-for pts, label in sorted(labels, key=hlen):
+for pts, label, fi in sorted(labels, key=hlen):
     w = len(label) * 5.7 + 10
     segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1) if abs(pts[i][1] - pts[i + 1][1]) < 0.5]
     cands = []
@@ -331,8 +380,10 @@ for pts, label in sorted(labels, key=hlen):
         choice = (cx - w / 2, cy - 8, w, 15)
     placed.append(choice)
     x, y, _, _ = choice
-    svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="15" fill="{LABEL_BG}" stroke="{LINE}"/>')
+    svg.append(f'<g class="mk-label" data-flow="{fi}">')
+    svg.append(f'<rect class="mk-label-box" x="{x}" y="{y}" width="{w}" height="15" fill="{LABEL_BG}" stroke="{LINE}"/>')
     svg.append(text_lines(x + w / 2, y + 11.5, [label], 9.5, LABEL_TEXT, 400, MONO, "middle"))
+    svg.append("</g>")
 
 # legend
 ly = HEAD_H + LANE_H * len(LANES) + 26
