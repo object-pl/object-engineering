@@ -57,4 +57,4 @@ Register-ScheduledTask -TaskName $TaskName `
   -Description "Builds the day's decision document. Reads the sources, writes local files only." `
   -Force
 
-Write-Host "Registered '$TaskName': daily at $Hour and at logon. Log: $LogFile"
+Write-Host "Registered '$TaskName': $($Days -join ', ') at $Hour, and at logon. Log: $LogFile"

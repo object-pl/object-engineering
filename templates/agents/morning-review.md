@@ -24,6 +24,10 @@ This file goes into the agent's user-level configuration on one person's machine
 - Preferences: `<decision log folder>/preferences.md`, the person's rules for the order of matters, written by the briefing
 - Internal spaces: <the rule that tells internal spaces from spaces with people from outside the company, for example "Teams channels of team X are internal; every chat with a guest account is external">
 
+## Tools in this run
+
+The run has read-only permissions and nobody answers prompts. Use Read, Glob and Grep for files, and Write or Edit only inside the decision log folder and the review worktrees. Use Bash only for the commands named under Settings, one command per call, without `cd`, pipes or `&&`. A refused tool is not worked around; name it in the document's notice.
+
 ## When it runs
 
 The system scheduler starts this run at <hour>, and once more at logon if the machine was off at that hour. If a document for today already exists, stop.
