@@ -13,6 +13,8 @@ The guide follows one working day of one developer, from 9:00 to 17:00. Every ch
 | Afternoon | The human sets the end state of a project task; the agent plans and implements it, then reports | [Focus mode](05-focus-mode.md) |
 | End of the task | A pull request goes to another person for review | [Pull request](07-pull-request.md) |
 
+The [makigami diagram](../diagrams/makigami.svg) shows the same day with one lane per participant and every exchange between two of them.
+
 The morning is mostly communication: answers for the team, unblocking people and agents who wait on a decision, and notes for the afternoon. The briefing supplements the team's daily meeting and does not replace it.
 
 ## What the human does
