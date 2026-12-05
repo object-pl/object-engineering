@@ -1,7 +1,8 @@
 """Generate the makigami of one working day: one lane per participant, one column per stage.
 
 Run: python diagrams/makigami.py
-Writes diagrams/makigami.svg (dark theme) and diagrams/makigami-light.svg.
+Writes diagrams/makigami.svg (dark theme), diagrams/makigami-light.svg and diagrams/makigami.html
+(both themes on the Object kit page shell, switched by the kit's theme toggle).
 Edit LANES, COLUMNS, STEPS and FLOWS below; the layout is computed.
 """
 
@@ -10,9 +11,66 @@ import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+HTML_SHELL = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Makigami of one working day · object-engineering</title>
+  <script src="https://themes.apps.object.pl/api/kit/theme/themeInit.js"></script>
+  <link rel="stylesheet" href="https://themes.apps.object.pl/api/kit/kit.css" />
+  <style>
+    .mk-scroll { overflow-x: auto; padding: var(--sheet-pad); }
+    .mk-scroll svg { display: block; max-width: none; }
+    html[data-theme="dark"] .mk-light, html:not([data-theme="dark"]) .mk-dark { display: none; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header-inner site-header-inner--compact">
+      <div class="brand brand--named">
+        <a class="logo-link" href="https://object.pl/">
+          <img class="logo-image" src="https://themes.apps.object.pl/api/logo?color=%23ffffff" alt="Object" />
+        </a>
+        <span class="brand-name">object-engineering</span>
+      </div>
+      <div class="header-actions" style="display:flex; gap:8px; align-items:center;">
+        <button data-theme-toggle></button>
+      </div>
+    </div>
+  </header>
+  <main class="site-main">
+    <div class="container">
+      <article class="sheet paper">
+        <header class="sheet-head">
+          <h1 class="sheet-title">Makigami of one working day</h1>
+          <div class="sheet-lead-col">
+            <p class="slide-lead">One lane per participant, one column per stage of the day. Every arrow is an exchange between two participants, labelled with the channel it goes through. Source and guide: <a href="https://github.com/object-pl/object-engineering">https://github.com/object-pl/object-engineering</a></p>
+          </div>
+        </header>
+        <div class="mk-scroll">
+          <div class="mk-dark">__DARK__</div>
+          <div class="mk-light">__LIGHT__</div>
+        </div>
+      </article>
+    </div>
+  </main>
+  <script type="module">
+    import { mountThemeToggles } from 'https://themes.apps.object.pl/api/kit/theme/themeToggle.js';
+    mountThemeToggles();
+  </script>
+</body>
+</html>
+"""
+
 if len(sys.argv) < 2:
     for theme in ("dark", "light"):
         subprocess.run([sys.executable, __file__, theme], check=True)
+    here = Path(__file__).parent
+    html = HTML_SHELL.replace("__DARK__", (here / "makigami.svg").read_text(encoding="utf-8"))
+    html = html.replace("__LIGHT__", (here / "makigami-light.svg").read_text(encoding="utf-8"))
+    (here / "makigami.html").write_text(html, encoding="utf-8")
+    print(f"wrote {here / 'makigami.html'}")
     sys.exit(0)
 THEME = sys.argv[1]
 
@@ -158,7 +216,7 @@ steps = {s[0]: s for s in STEPS}
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
     "<defs>",
-    f'<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{ARROW}"/></marker>',
+    f'<marker id="arrow-{THEME}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{ARROW}"/></marker>',
     "</defs>",
     f'<rect width="{W}" height="{H}" fill="{BG}"/>',
 ]
@@ -216,7 +274,7 @@ for src, dst, label, off in FLOWS:
             if abs(gx - scx) < 120:
                 lx = scx + (80 if gx >= scx else -80)
     path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    svg.append(f'<path d="{path}" fill="none" stroke="{ARROW}" stroke-width="1.2" marker-end="url(#arrow)"/>')
+    svg.append(f'<path d="{path}" fill="none" stroke="{ARROW}" stroke-width="1.2" marker-end="url(#arrow-{THEME})"/>')
     labels.append((pts, label))
 
 # boxes
