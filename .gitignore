@@ -1,2 +1,4 @@
 drafts/
 .playwright-mcp/
+site/node_modules/
+site/dist/

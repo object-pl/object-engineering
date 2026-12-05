@@ -9,6 +9,8 @@ The method comes from daily practice at [Object](https://object.pl). It borrows 
 - [How Anthropic secures its AI-native software development lifecycle](https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle)
 - [Solving code review at Anthropic](https://claude.dev/blog/solving-code-review-at-anthropic/)
 
+The guide is also published as a website: https://object-pl.github.io/object-engineering/
+
 Parts of the method are still being tried out. Chapters state what is decided; open points are marked as open.
 
 ## One working day
