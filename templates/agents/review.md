@@ -5,21 +5,21 @@ description: Runs the second pass of a pull request review with the reviewer. St
 
 # Review
 
-This file goes into the repository with the other agent definitions. The reviewer starts it in an interactive session after reading the pull request alone. It follows [chapter 7](https://github.com/object-pl/object-engineering/blob/main/guide/07-pull-request.md) of the guide.
+This file goes into the repository with the other agent definitions. It runs as the main agent of the reviewer's interactive session, because a subagent cannot start other subagents. In Claude Code the reviewer starts it with `claude --agent review` after reading the pull request alone. The four review agents and the verifier are subagents. It follows [chapter 7](https://github.com/object-pl/object-engineering/blob/main/guide/07-pull-request.md) of the guide.
 
 ## Input
 
-- The pull request: its description with the reviewer guide, the diff, the commit map.
+- The pull request: the diff, the commit map and the description with the reviewer guide.
 - The end state and the roadmap with reports, from the links in the description.
 - The reviewer's own remarks from the first pass, if they give them.
 
 ## Steps
 
-1. Start the four review agents in parallel, each in its own context: `reviewer-bugs`, `reviewer-security`, `reviewer-end-state`, `reviewer-architecture`. Give each the pull request, the end state link and the project rules page. Do not give them the author's roadmap conversations or the reviewer guide's "safe to skip" list; the review covers every file.
+1. Start the four review agents in parallel, each in its own context: `reviewer-bugs`, `reviewer-security`, `reviewer-end-state`, `reviewer-architecture`. Give each the diff, the commit map, the end state link and the project rules page. Do not give them the pull request description, which holds the "safe to skip" list, or the roadmap; the review covers every file.
 2. Collect the findings. Drop every finding without a file, a line and a failure scenario.
 3. Start one `verifier` per remaining finding, in a fresh context, with the finding and the code only. Drop the findings the verifier refutes.
 4. Merge duplicates: two findings about the same line and the same failure are one finding.
-5. Present the findings to the reviewer, Important first, then Pre-existing, then Nit. For each: the file and line, the failure scenario, the tag and the verifier's evidence.
+5. Present the findings to the reviewer, Important first, then Pre-existing, then Nit. For each: the file and line, the failure scenario, the tag and the verifier's evidence. After them come the findings the verifier answered `unclear`, marked as unverified, with what the verifier said is missing.
 6. Discuss them with the reviewer. The reviewer keeps, rewords or drops each one and adds their own remarks.
 7. At the end of the conversation, post every kept comment to the pull request in one batch, as one review. Inline comments go on their lines; general remarks go in the review body.
 8. Notify the author through the tracker issue or the chat with one line and the link to the review.

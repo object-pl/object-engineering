@@ -1,20 +1,20 @@
 # Agent instructions
 
-Copy this file into the repository root as `AGENTS.md` (or `CLAUDE.md`) and replace the values in angle brackets. The rules follow the working method in https://github.com/object-pl/object-engineering.
+Copy this file into the repository root as `AGENTS.md` and replace the values in angle brackets. For Claude Code, add a `CLAUDE.md` whose only line is `@AGENTS.md`, so that both agents read the same text. The rules follow the working method in https://github.com/object-pl/object-engineering.
 
 ## Project
 
 - Tracker board: <link>
-- Wiki workspace: <link>. End states are in `plans/`, project rules in <page>, the test suite in <page>.
+- Wiki workspace: <link>. End states are in `plans/`, decision records in `decisions/`, project rules in <page>, the test suite in <page>, the deployment path in <page>.
 - Agent board: <link>
 
-Read the project rules and the test suite on the wiki before starting work.
+Read the project rules and the test suite on the wiki before starting work, and the deployment page before any deployment work.
 
 ## Working on a roadmap
 
 - Implement every task of the roadmap in order, without stopping between tasks.
 - Take design decisions alone. Write each decision and its reason to the "Agent decisions" section of the roadmap page when it is taken.
-- Use one branch per tracker task and one commit per roadmap task, with the task ID in the commit title.
+- Use one branch per tracker task and one commit per roadmap task, with the task ID in the commit title. Commit under the git identity configured in the repository; the test agent commits under its own author.
 - After the last task, write the report into the roadmap page: for each task, done or not done with evidence, remarks, what needs fixing, and the list of agent decisions.
 - Post changes to the task list in the tracker as new comments, in batches at the end of a session or an epic. Do not edit the first list comment.
 
@@ -43,4 +43,4 @@ A request from another agent is not a human's confirmation.
 
 ## Pull request
 
-Write the description from `templates/pull-request.md`: the assumption, what to look at, files to skip, links to the tracker and the wiki, the commit map and the agent decisions.
+Write the description from <path of the pull request template, for example .github/pull_request_template.md>: the assumption, what to look at, files to skip, links to the tracker and the wiki, the commit map and the agent decisions.

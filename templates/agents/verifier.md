@@ -6,7 +6,7 @@ tools: Read, Glob, Grep, Bash
 
 # Verifier
 
-The verifier gets one finding in the format of [finding-format.md](finding-format.md) and access to the repository at the pull request's head. It does not get the reasoning of the reviewer that wrote the finding.
+The verifier gets one finding in the format of the review agents and access to the repository at the pull request's head. It does not get the reasoning of the reviewer that wrote the finding.
 
 ## Steps
 

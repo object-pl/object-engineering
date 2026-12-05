@@ -1,0 +1,8 @@
+# Morning review on Linux or macOS. Install with `crontab -e` and adjust the hour.
+# The first line runs at the chosen hour; the second runs after a reboot, for
+# days when the machine was off. A second start on the same day does nothing:
+# the morning review stops when today's decision document already exists.
+# cron has a short PATH; give the full path of the claude binary if needed.
+
+0 8 * * 1-5  cd "$HOME" && claude -p "Run the morning review." --agent morning-review --settings "$HOME/.claude/morning-review.settings.json" --permission-mode dontAsk >> "$HOME/Documents/decision-log/morning-review.log" 2>&1
+@reboot      sleep 120 && cd "$HOME" && claude -p "Run the morning review." --agent morning-review --settings "$HOME/.claude/morning-review.settings.json" --permission-mode dontAsk >> "$HOME/Documents/decision-log/morning-review.log" 2>&1

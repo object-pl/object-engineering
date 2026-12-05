@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision document</title>
+<!-- The team's design system goes here. This one is Object's kit; any stylesheet works. -->
+<link rel="stylesheet" href="https://themes.apps.object.pl/api/kit/kit.css">
+<style>
+  body { margin: 0; font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg, #1e1e1e); color: var(--fg, #f0f0f0); }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 96px; }
+  h1 { font-weight: 300; font-size: 28px; margin: 0 0 8px; }
+  h2 { font-weight: 400; font-size: 18px; margin: 36px 0 12px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; }
+  .notice { border: 1px solid #fc9a22; padding: 10px 14px; margin: 16px 0; }
+  .matter { border: 1px solid rgba(127, 127, 127, 0.4); padding: 16px; margin: 0 0 16px; }
+  .matter h3 { margin: 0 0 6px; font-size: 16px; font-weight: 500; }
+  .meta { font-family: 'IBM Plex Mono', monospace; font-size: 12px; opacity: 0.75; margin-bottom: 10px; }
+  .meta a { color: inherit; }
+  .context img { max-width: 100%; }
+  fieldset { border: 0; padding: 0; margin: 12px 0 0; }
+  label.option { display: block; padding: 4px 0; }
+  .recommended { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2cb39f; margin-left: 6px; }
+  .reason { font-size: 13px; opacity: 0.8; margin: 4px 0 0 24px; }
+  textarea { width: 100%; min-height: 56px; margin-top: 10px; font: inherit; background: transparent; color: inherit; border: 1px solid rgba(127, 127, 127, 0.5); border-radius: 0; padding: 6px 8px; box-sizing: border-box; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 20px; background: inherit; border-top: 1px solid rgba(127, 127, 127, 0.4); display: flex; gap: 16px; align-items: center; justify-content: flex-end; }
+  button { font: inherit; border-radius: 0; box-shadow: none; padding: 6px 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <div id="notices"></div>
+  <div id="matters"></div>
+</main>
+<div class="bar"><span id="status"></span><button id="save" type="button">Save decisions</button></div>
+
+<!--
+  The morning review fills this block and nothing else. Fields:
+  date; missingSources [{source, reason}]; matters [{id, project, source, link, title,
+  summary, contextHtml, multiple, options [{label, reason}], recommended, postToSource}].
+  contextHtml may hold images and diagrams. The data below is an invented example.
+-->
+<script type="application/json" id="data">
+{
+  "date": "2026-12-07",
+  "missingSources": [{ "source": "Chat", "reason": "Login expired, sign in again" }],
+  "matters": [
+    {
+      "id": "DEMO-12",
+      "project": "Demo project",
+      "source": "tracker",
+      "link": "https://example.com/browse/DEMO-12",
+      "title": "Page size limit for the project list",
+      "summary": "A colleague asks whether the project list endpoint should cap the page size.",
+      "contextHtml": "<p>The end state names no limit. The current code accepts any value.</p>",
+      "multiple": false,
+      "options": [
+        { "label": "Cap at 100 and return 400 above it", "reason": "Matches the other list endpoints." },
+        { "label": "No cap" , "reason": "" },
+        { "label": "Ask the client first", "reason": "" }
+      ],
+      "recommended": "Cap at 100 and return 400 above it",
+      "postToSource": "auto"
+    }
+  ]
+}
+</script>
+<script>
+  const data = JSON.parse(document.getElementById('data').textContent);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.title = `Decision document ${data.date}`;
+  document.getElementById('title').textContent = `Decision document ${data.date}`;
+  document.getElementById('notices').innerHTML = (data.missingSources || [])
+    .map((m) => `<div class="notice">${esc(m.source)} is missing: ${esc(m.reason)}</div>`).join('');
+
+  const byProject = {};
+  for (const m of data.matters) (byProject[m.project] ||= []).push(m);
+  document.getElementById('matters').innerHTML = Object.entries(byProject).map(([project, matters]) =>
+    `<h2>${esc(project)}</h2>` + matters.map((m, i) => {
+      const type = m.multiple ? 'checkbox' : 'radio';
+      const name = `opt-${esc(m.id)}`;
+      const options = m.options.map((o) => {
+        const rec = o.label === m.recommended;
+        return `<label class="option"><input type="${type}" name="${name}" value="${esc(o.label)}"${rec ? ' checked' : ''}> ${esc(o.label)}`
+          + (rec ? '<span class="recommended">recommended</span>' : '') + '</label>'
+          + (rec && o.reason ? `<div class="reason">${esc(o.reason)}</div>` : '');
+      }).join('');
+      return `<section class="matter" data-id="${esc(m.id)}">
+        <h3>${esc(m.title)}</h3>
+        <div class="meta">${esc(m.id)} · ${esc(m.source)} · <a href="${esc(m.link)}" target="_blank" rel="noopener">open source</a></div>
+        <p>${esc(m.summary)}</p>
+        <div class="context">${m.contextHtml || ''}</div>
+        <fieldset>${options}</fieldset>
+        <textarea placeholder="Remarks and clarifications"></textarea>
+      </section>`;
+    }).join('')
+  ).join('');
+
+  function collect() {
+    return {
+      date: data.date,
+      missingSources: data.missingSources || [],
+      decisions: data.matters.map((m) => {
+        const el = document.querySelector(`.matter[data-id="${CSS.escape(m.id)}"]`);
+        return {
+          id: m.id,
+          source: m.source,
+          link: m.link,
+          options: m.options.map((o) => o.label),
+          recommended: m.recommended,
+          chosen: [...el.querySelectorAll('input:checked')].map((i) => i.value),
+          remark: el.querySelector('textarea').value,
+          postToSource: m.postToSource,
+        };
+      }),
+    };
+  }
+
+  document.getElementById('save').addEventListener('click', async () => {
+    const json = JSON.stringify(collect(), null, 2);
+    const name = `${data.date}.json`;
+    const status = document.getElementById('status');
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await showSaveFilePicker({ suggestedName: name, types: [{ accept: { 'application/json': ['.json'] } }] });
+        const w = await handle.createWritable();
+        await w.write(json);
+        await w.close();
+        status.textContent = `Saved ${name}.`;
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    a.download = name;
+    a.click();
+    status.textContent = `Downloaded ${name}. Move it into the decision log folder next to this page.`;
+  });
+</script>
+</body>
+</html>

@@ -18,6 +18,8 @@ Status: draft | agreed
 
 ## Acceptance scenarios
 
+Interface the acceptance tests use, including how a scenario sets up its state: <for example the HTTP API, started with fixture data through a test helper; a seed endpoint; a data file>
+
 ```gherkin
 Feature: <feature>
 

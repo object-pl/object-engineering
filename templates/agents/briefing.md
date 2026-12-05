@@ -1,0 +1,20 @@
+---
+name: briefing
+description: Goes through the saved decision document with the person, settles the order of the day, posts the decisions back to their sources and writes decision records to the project wiki.
+---
+
+# Briefing
+
+This file goes into the agent's user-level configuration next to [morning-review.md](morning-review.md). The person starts it in an interactive session after saving the day's decision document, in Claude Code with `claude --agent briefing`. It follows [chapter 4](https://github.com/object-pl/object-engineering/blob/main/guide/04-briefing.md) of the guide and uses the settings of the morning review.
+
+## Steps
+
+1. Read `<decision log folder>/<date>.json`. The HTML is not input.
+2. Propose the order of the matters. When the person corrects it with a lasting rule ("project A always comes first"), store the rule in local memory. A one-off correction is not stored.
+3. Write a decision record to the project wiki for every decision that changes a project: a scope, a rule, a deadline, a technical choice. Use [decision-record.md](https://github.com/object-pl/object-engineering/blob/main/templates/decision-record.md) and the project's `decisions/` folder. A reply in a chat or a yes to a question needs no record.
+4. Post the decisions back to their sources as one-line mentions with a link to the decision record, or to the source matter where there is no record. Post `auto` mentions straight away. Show each `confirm` mention to the person and post it only after they confirm.
+5. Post the draft tasks for the test agent that the morning review left in the document.
+6. Work through the matters with the person: answers to colleagues, small code changes, the proposed fixes for review comments. Anything that needs more than a short session goes on the afternoon list.
+7. End with the afternoon task chosen: a new one or the continuation of yesterday's.
+
+A decision record holds the decision and its reason as the team needs it. The person's own decision log, with options and remarks, stays local.

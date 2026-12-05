@@ -58,38 +58,45 @@ Read every chapter in [guide/](guide/) and every file in [templates/](templates/
 **1. Ask the human, one question at a time, with a suggested answer for each:**
 
 - which products fill the five roles in the Tools table, and how the agent reaches each of them (MCP server, CLI, API);
-- the links to the project's tracker board, wiki workspace and agent board, or permission to create the ones that are missing;
+- the person's login in each of those systems;
+- the links to the project's tracker board, wiki workspace, agent board and team chat channel, or permission to create the ones that are missing;
+- the rule that tells internal spaces from spaces with people from outside the company, for example "every chat with a guest account is external";
 - the hour of the morning review on this machine;
-- the local folder for the decision log, by default a `decision-log` folder in the user's documents;
-- the project's test suite: the mandatory kinds from [chapter 6](guide/06-testing.md) with the project's tools, plus the optional kinds the team chooses;
+- the local folder for the decision log, by default `decision-log` in the user's documents, and the folder for review worktrees;
+- the project's test suite: the mandatory kinds from [chapter 6](guide/06-testing.md) with the project's tools and thresholds, the optional kinds the team chooses, and the interface acceptance tests use to set up state;
+- the git author name and address of the test agent;
 - the deployment path: environments, what CI deploys on its own, how a change is rolled back.
 
-**2. Set up the person's machine.** Fill in [templates/agents/morning-review.md](templates/agents/morning-review.md) and put it into the agent's user-level configuration. Schedule its first run in the system scheduler at the chosen hour, with a second trigger at logon for days when the machine was off. The scheduled run may read the sources and write local files, and has no permission to post to shared systems. Personal preferences, such as the order of projects in the briefing, go to the agent's local memory and nowhere else.
+**2. Prepare the person's machine.** Fill in these files and put them into the agent's user-level configuration (for Claude Code, `~/.claude/agents/` and `~/.claude/`):
 
-**3. Set up the project's wiki workspace.** Create a `plans/` folder and pages for the project rules, the test suite and the deployment path, filled in with the answers from step 1. Templates for end states and roadmaps are [templates/end-state.md](templates/end-state.md) and [templates/roadmap.md](templates/roadmap.md).
+- [templates/agents/morning-review.md](templates/agents/morning-review.md), the headless run before the working day, with [templates/decision-document.html](templates/decision-document.html) copied to the decision log folder as `skeleton.html`;
+- [templates/agents/morning-review.settings.json](templates/agents/morning-review.settings.json), its read-only permissions, with the real tool names of the MCP servers in place of the placeholders;
+- [templates/agents/briefing.md](templates/agents/briefing.md), the interactive run after the document is saved, which posts the decisions.
 
-**4. Set up the repository.**
+Where the agent may not write to its own configuration folder, it writes the files to a staging folder and gives the human the copy commands. Prepare the scheduler entry from [templates/scheduler/](templates/scheduler/): `register-morning-review.ps1` for Windows, `morning-review.crontab` for Linux and macOS. Create the decision log folder. Personal preferences, such as the order of projects in the briefing, go to the agent's local memory and nowhere else.
 
-- Copy [templates/AGENTS.md](templates/AGENTS.md) to the repository root as `AGENTS.md` (or `CLAUDE.md`) and fill in the links and paths.
-- Copy [templates/pull-request.md](templates/pull-request.md) to the place the code host reads pull request templates from, for example `.github/pull_request_template.md`.
-- Create the acceptance test folder named in `AGENTS.md` and set up the Gherkin runner for the stack ([chapter 6](guide/06-testing.md)).
-- Add a CI job that runs every mandatory kind of test on pull requests, mutation tests on changed code only.
-- Set a separate git author name for the test agent.
+**3. Set up the project's wiki workspace.** Create the folders `plans/` and `decisions/`, and pages from [templates/project-rules.md](templates/project-rules.md), [templates/test-suite.md](templates/test-suite.md) and [templates/deployment.md](templates/deployment.md), filled in with the answers from step 1. End states, roadmaps and decision records are written later from [templates/end-state.md](templates/end-state.md), [templates/roadmap.md](templates/roadmap.md) and [templates/decision-record.md](templates/decision-record.md).
 
-**5. Add the agent definitions** from [templates/agents/](templates/agents/) to the folder the coding agent reads subagents from, for example `.claude/agents/`, and fill in their settings:
+**4. Prepare the repository** on a branch named `adopt-working-method`:
 
-- `test-agent.md`, which writes acceptance tests from the end state and has no read access to the implementation;
-- `review.md`, which the reviewer starts for the second pass, with the four review agents `reviewer-bugs.md`, `reviewer-security.md`, `reviewer-end-state.md` and `reviewer-architecture.md`, and `verifier.md`.
+- [templates/AGENTS.md](templates/AGENTS.md) as `AGENTS.md` in the root, filled in; for Claude Code also a `CLAUDE.md` whose only line is `@AGENTS.md`;
+- [templates/pull-request.md](templates/pull-request.md) where the code host reads pull request templates, for example `.github/pull_request_template.md`;
+- the acceptance test folder with the Gherkin runner for the stack ([chapter 6](guide/06-testing.md)) and one passing example scenario;
+- a CI job that runs every mandatory kind of test on pull requests, with mutation tests on the changed files only.
 
-Paste the content of `finding-format.md` into each reviewer file and the verifier instead of copying it as a separate file, since a subagent folder treats every file as an agent. Agents other than Claude Code use the same text in their own subagent format.
+**5. Prepare the agent definitions and permissions.** Fill in the files from [templates/agents/](templates/agents/) other than the three in step 2: `test-agent.md`, the four reviewers (`reviewer-bugs.md`, `reviewer-security.md`, `reviewer-end-state.md`, `reviewer-architecture.md`) and `verifier.md`, which are subagents, and `review.md`, which runs as the main agent of the reviewer's session (`claude --agent review`) because a subagent cannot start other subagents. Fill in [templates/claude-settings.json](templates/claude-settings.json) as the project's permission settings for the four limits of autonomy ([chapter 8](guide/08-autonomy-limits.md)). Agents other than Claude Code use the same text in their own formats.
 
-**6. Configure permissions** for the four limits of autonomy ([chapter 8](guide/08-autonomy-limits.md)): no production credentials in the agent's environment, a protected `main` branch, and ask-first rules in the agent's permission settings for deletion, paid services, security changes and publishing.
+These files widen or narrow what agents may do, which makes them a security change. Write them to a staging folder in the branch, for example `agent-config/`, with a short script that copies them into place (`.claude/agents/`, `.claude/settings.json`). Many agents cannot write to their own configuration folder at all.
 
-**7. Report.** List every file, page, scheduled task and setting created, with paths and links, and every step that was skipped and why.
+Permission rules match tools, not audiences: a rule cannot tell a post in an internal channel from one in a chat with a client when the same tool does both. That distinction stays with the instructions and the internal-spaces rule, unless client spaces are reached through a separate connector that a rule can name.
 
-**Ask first.** Adoption itself follows the limits of autonomy. Creating boards or workspaces in shared systems, changing branch protection or permissions, adding CI secrets and installing paid tools each wait for the human's confirmation.
+**6. Open a pull request** with everything from steps 4 and 5. It is the first use of the pull request template and the CI job. The human reviews it, runs the install script, and merges.
 
-A second project on the same machine repeats steps 1 and 3 to 6 only. The evaluation set for the review agents is not part of the setup yet; [chapter 9](guide/09-after-merge.md) lists it as an open point.
+**7. Report.** List every file, page, scheduled task and setting prepared, with paths and links; every action that waits for the human; and every step that was skipped and why. Name the credentials found in the agent's environment by variable name, never by value, and ask the human whether each one should be there.
+
+**Ask first.** Adoption itself follows the limits of autonomy. These wait for the human's confirmation: creating boards, workspaces or channels in shared systems; registering the scheduled task; installing the agent definitions and permission settings; protecting the `main` branch, after the adoption pull request is merged; adding CI secrets; anything that costs money, including CI minutes on a private repository.
+
+A second project on the same machine repeats steps 1 and 3 to 7 only. The evaluation set for the review agents is not part of the setup yet; [chapter 9](guide/09-after-merge.md) lists it as an open point.
 
 ## License
 

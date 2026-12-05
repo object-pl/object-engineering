@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write(~/Documents/decision-log/**)",
+      "Edit(~/Documents/decision-log/**)",
+      "Write(~/worktrees/**)",
+      "Edit(~/worktrees/**)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh search prs:*)",
+      "Bash(git fetch:*)",
+      "Bash(git worktree add:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git status:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(npm ci)",
+      "Bash(npm test)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "mcp__<tracker server>__<read tools>",
+      "mcp__<wiki server>__<read tools>",
+      "mcp__<agent board server>__<read tools>",
+      "mcp__<chat server>__<read tools>"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh issue:*)",
+      "Bash(gh api -X:*)",
+      "Bash(gh api --method:*)",
+      "mcp__<tracker server>__<write tools>",
+      "mcp__<wiki server>__<write tools>",
+      "mcp__<agent board server>__<write tools>",
+      "mcp__<chat server>__<send tools>"
+    ]
+  }
+}
