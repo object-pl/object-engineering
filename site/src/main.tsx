@@ -2,7 +2,7 @@ import type React from 'react';
 import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Marked } from 'marked';
-import { CodeFigure, HandbookShell, ObjectLogo, type TocSection } from '@object/kit-publication';
+import { HandbookShell, ObjectLogo, type TocSection } from '@object/kit-publication';
 import '@object/kit-publication/styles.css';
 import './site.css';
 
@@ -92,9 +92,34 @@ function Templates() {
       <Markdown source="Copy these files into a repository or onto the project wiki and replace the values in angle brackets. `AGENTS.md` goes into the repository root; the other templates are pages on the wiki and the pull request description." />
       {files.map(([path, code]) => {
         const name = path.split('/').pop()!;
-        return <CodeFigure key={name} path={`templates/${name}`} href={`${REPO}/blob/main/templates/${name}`} code={code} language={name.endsWith('.json') ? 'json' : 'markdown'} />;
+        return <TemplateFile key={name} name={name} code={code} />;
       })}
     </>
+  );
+}
+
+// Templates are prose and JSON; the kit's code figure would colour them as PHL.
+function TemplateFile({ name, code }: { name: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard?.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <figure className="oe-template">
+      <figcaption>
+        <a href={`${REPO}/blob/main/templates/${name}`} target="_blank" rel="noopener">
+          templates/{name}
+        </a>
+        <button type="button" onClick={copy}>
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </figcaption>
+      <pre>
+        <code>{code}</code>
+      </pre>
+    </figure>
   );
 }
 

@@ -56,6 +56,44 @@
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.92em;
   }
+  .oe-template {
+    margin: 24px 0;
+    border: 1px solid var(--border-light, var(--paper-line));
+  }
+  .oe-template figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-light, var(--paper-line));
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .oe-template figcaption a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--paper-teal, #2c7a6e);
+    text-underline-offset: 3px;
+  }
+  .oe-template button {
+    background: transparent;
+    color: inherit;
+    border: 1px solid var(--border-light, var(--paper-line));
+    border-radius: 0;
+    padding: 2px 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .oe-template pre {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre;
+  }
   .oe-makigami {
     overflow-x: auto;
     margin: 24px 0;

@@ -49,7 +49,45 @@ The wiki holds the full text of every plan, roadmap, report and decision. The tr
 
 ## Adopting the method
 
-The guide is written for people and for agents. A team adopting it copies [templates/AGENTS.md](templates/AGENTS.md) into each repository, adjusts the tool names, and records its project rules and test suite on the project's wiki page.
+The method is set up by an agent. A person gives a coding agent the link to this README, https://github.com/object-pl/object-engineering, and asks it to adopt the method for one person and one project. The person answers the agent's questions and confirms the steps listed under "Ask first" below. The rest of this section is addressed to that agent.
+
+### Instructions for the adopting agent
+
+Read every chapter in [guide/](guide/) and every file in [templates/](templates/) before changing anything. Raw text of any file is at `https://raw.githubusercontent.com/object-pl/object-engineering/main/<path>`. The guide is the specification; this list only gives the order.
+
+**1. Ask the human, one question at a time, with a suggested answer for each:**
+
+- which products fill the five roles in the Tools table, and how the agent reaches each of them (MCP server, CLI, API);
+- the links to the project's tracker board, wiki workspace and agent board, or permission to create the ones that are missing;
+- the hour of the morning review on this machine;
+- the local folder for the decision log, by default a `decision-log` folder in the user's documents;
+- the project's test suite: the mandatory kinds from [chapter 6](guide/06-testing.md) with the project's tools, plus the optional kinds the team chooses;
+- the deployment path: environments, what CI deploys on its own, how a change is rolled back.
+
+**2. Set up the person's machine.** Schedule the morning review in the system scheduler at the chosen hour, with a second trigger at logon for days when the machine was off ([chapter 3](guide/03-morning-review.md)). The scheduled job starts the coding agent with the morning review instructions. Write those instructions from chapter 3 into the agent's user-level configuration, together with the decision log folder and the JSON format in [templates/decision-log.schema.json](templates/decision-log.schema.json). Personal preferences, such as the order of projects in the briefing, go to the agent's local memory and nowhere else.
+
+**3. Set up the project's wiki workspace.** Create a `plans/` folder and pages for the project rules, the test suite and the deployment path, filled in with the answers from step 1. Templates for end states and roadmaps are [templates/end-state.md](templates/end-state.md) and [templates/roadmap.md](templates/roadmap.md).
+
+**4. Set up the repository.**
+
+- Copy [templates/AGENTS.md](templates/AGENTS.md) to the repository root as `AGENTS.md` (or `CLAUDE.md`) and fill in the links and paths.
+- Copy [templates/pull-request.md](templates/pull-request.md) to the place the code host reads pull request templates from, for example `.github/pull_request_template.md`.
+- Create the acceptance test folder named in `AGENTS.md` and set up the Gherkin runner for the stack ([chapter 6](guide/06-testing.md)).
+- Add a CI job that runs every mandatory kind of test on pull requests, mutation tests on changed code only.
+- Set a separate git author name for the test agent.
+
+**5. Write the agent definitions** in the format the coding agent uses for subagents, for example `.claude/agents/`:
+
+- the test agent, which writes acceptance tests from the end state on the wiki and has no read access to the implementation ([chapter 6](guide/06-testing.md));
+- four review agents for bugs, security, conformance with the end state and architecture, and one verifier ([chapter 7](guide/07-pull-request.md)). Each finding names a file, a line and a failure scenario; the verifier gets the finding and the code without the reviewer's reasoning.
+
+**6. Configure permissions** for the four limits of autonomy ([chapter 8](guide/08-autonomy-limits.md)): no production credentials in the agent's environment, a protected `main` branch, and ask-first rules in the agent's permission settings for deletion, paid services, security changes and publishing.
+
+**7. Report.** List every file, page, scheduled task and setting created, with paths and links, and every step that was skipped and why.
+
+**Ask first.** Adoption itself follows the limits of autonomy. Creating boards or workspaces in shared systems, changing branch protection or permissions, adding CI secrets and installing paid tools each wait for the human's confirmation.
+
+A second project on the same machine repeats steps 1 and 3 to 6 only. The evaluation set for the review agents is not part of the setup yet; [chapter 9](guide/09-after-merge.md) lists it as an open point.
 
 ## License
 
