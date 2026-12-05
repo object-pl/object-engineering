@@ -1,16 +1,37 @@
-"""Generate diagrams/makigami.svg: one lane per participant, one column per stage of the day.
+"""Generate the makigami of one working day: one lane per participant, one column per stage.
 
 Run: python diagrams/makigami.py
+Writes diagrams/makigami.svg (dark theme) and diagrams/makigami-light.svg.
 Edit LANES, COLUMNS, STEPS and FLOWS below; the layout is computed.
 """
 
+import subprocess
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-# Object design tokens (https://themes.apps.object.pl/api/kit/kit.css)
-TEAL_50, TEAL_100, TEAL_700, TEAL_900 = "#f1f9f7", "#daf1ec", "#2c7a6e", "#174039"
-ORANGE_500, ORANGE_50 = "#fc9a22", "#f9f6f4"
-N50, N100, N200, N400, N600, N800, N950 = "#f0f0f0", "#e5e5e5", "#d2d2d2", "#adadad", "#818181", "#505050", "#282828"
+if len(sys.argv) < 2:
+    for theme in ("dark", "light"):
+        subprocess.run([sys.executable, __file__, theme], check=True)
+    sys.exit(0)
+THEME = sys.argv[1]
+
+# Object design tokens (https://themes.apps.object.pl/api/kit/kit.css), mapped to roles per theme.
+THEMES = {
+    "light": dict(
+        BG="#ffffff", HEAD="#f0f0f0", LINE="#d2d2d2", GRID="#e5e5e5", TEXT="#282828", MUTED="#818181",
+        ARROW="#505050", LABEL_BG="#ffffff", LABEL_TEXT="#505050", BOX="#ffffff",
+        HUMAN_LANE="#ffffff", AGENT_LANE="#f1f9f7", SYSTEM_LANE="#f9f6f4",
+        HUMAN_STROKE="#282828", AGENT_STROKE="#2c7a6e", SYSTEM_STROKE="#fc9a22", AGENT_KIND="#2c7a6e", LOOP="#174039",
+    ),
+    "dark": dict(
+        BG="#1e1e1e", HEAD="#282828", LINE="#505050", GRID="#383838", TEXT="#f0f0f0", MUTED="#adadad",
+        ARROW="#adadad", LABEL_BG="#1e1e1e", LABEL_TEXT="#d2d2d2", BOX="#282828",
+        HUMAN_LANE="#1e1e1e", AGENT_LANE="#0c211d", SYSTEM_LANE="#1e1e1e",
+        HUMAN_STROKE="#bfbfbf", AGENT_STROKE="#4ab3a2", SYSTEM_STROKE="#fc9a22", AGENT_KIND="#8cd5c7", LOOP="#8cd5c7",
+    ),
+}
+globals().update(THEMES[THEME])
 FONT = "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif"
 MONO = "'IBM Plex Mono', Consolas, monospace"
 
@@ -137,29 +158,29 @@ steps = {s[0]: s for s in STEPS}
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
     "<defs>",
-    f'<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{N800}"/></marker>',
+    f'<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{ARROW}"/></marker>',
     "</defs>",
-    f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+    f'<rect width="{W}" height="{H}" fill="{BG}"/>',
 ]
 
 # column headers
 for c, (when, stage) in enumerate(COLUMNS):
     x = LABEL_W + c * COL_W
-    svg.append(f'<rect x="{x}" y="0" width="{COL_W}" height="{HEAD_H}" fill="{N50}" stroke="{N200}"/>')
-    svg.append(text_lines(x + 10, 24, [when.upper()], 10, N600, 500, MONO))
-    svg.append(text_lines(x + 10, 44, wrap(stage, 24), 13, N950, 400))
+    svg.append(f'<rect x="{x}" y="0" width="{COL_W}" height="{HEAD_H}" fill="{HEAD}" stroke="{LINE}"/>')
+    svg.append(text_lines(x + 10, 24, [when.upper()], 10, MUTED, 500, MONO))
+    svg.append(text_lines(x + 10, 44, wrap(stage, 24), 13, TEXT, 400))
 
 # lanes
 for i, (key, name, kind) in enumerate(LANES):
     y = HEAD_H + i * LANE_H
-    fill = TEAL_50 if kind == "agent" else ("#ffffff" if kind == "human" else ORANGE_50)
-    svg.append(f'<rect x="0" y="{y}" width="{W - 1}" height="{LANE_H}" fill="{fill}" stroke="{N200}"/>')
-    svg.append(f'<rect x="0" y="{y}" width="{LABEL_W}" height="{LANE_H}" fill="none" stroke="{N200}"/>')
-    svg.append(text_lines(12, y + 26, [kind.upper()], 10, TEAL_700 if kind == "agent" else N600, 500, MONO))
-    svg.append(text_lines(12, y + 46, wrap(name, 24), 13, N950, 500))
+    fill = AGENT_LANE if kind == "agent" else (HUMAN_LANE if kind == "human" else SYSTEM_LANE)
+    svg.append(f'<rect x="0" y="{y}" width="{W - 1}" height="{LANE_H}" fill="{fill}" stroke="{LINE}"/>')
+    svg.append(f'<rect x="0" y="{y}" width="{LABEL_W}" height="{LANE_H}" fill="none" stroke="{LINE}"/>')
+    svg.append(text_lines(12, y + 26, [kind.upper()], 10, AGENT_KIND if kind == "agent" else MUTED, 500, MONO))
+    svg.append(text_lines(12, y + 46, wrap(name, 24), 13, TEXT, 500))
 for c in range(len(COLUMNS) + 1):
     x = LABEL_W + c * COL_W
-    svg.append(f'<line x1="{x}" y1="0" x2="{x}" y2="{HEAD_H + LANE_H * len(LANES)}" stroke="{N100}"/>')
+    svg.append(f'<line x1="{x}" y1="0" x2="{x}" y2="{HEAD_H + LANE_H * len(LANES)}" stroke="{GRID}"/>')
 
 # flows (drawn before boxes so boxes sit on top)
 # Routing keeps lines out of boxes: leave the source through the gap row next to it,
@@ -195,20 +216,20 @@ for src, dst, label, off in FLOWS:
             if abs(gx - scx) < 120:
                 lx = scx + (80 if gx >= scx else -80)
     path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    svg.append(f'<path d="{path}" fill="none" stroke="{N800}" stroke-width="1.2" marker-end="url(#arrow)"/>')
+    svg.append(f'<path d="{path}" fill="none" stroke="{ARROW}" stroke-width="1.2" marker-end="url(#arrow)"/>')
     labels.append((pts, label))
 
 # boxes
 for sid, lane, col, text in STEPS:
     x, y = box(steps[sid])
     kind = lane_kind[lane]
-    stroke = TEAL_700 if kind == "agent" else (ORANGE_500 if kind == "system" else N950)
-    fill = "#ffffff"
+    stroke = AGENT_STROKE if kind == "agent" else (SYSTEM_STROKE if kind == "system" else HUMAN_STROKE)
+    fill = BOX
     svg.append(f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>')
     lines = wrap(text, 23)
-    svg.append(text_lines(x + 8, y + 17, lines, 11.5, N950, 400))
+    svg.append(text_lines(x + 8, y + 17, lines, 11.5, TEXT, 400))
     if sid in LOOPS:
-        svg.append(text_lines(x + 8, y + 17 + 15 * len(lines) + 4, wrap(f"↺ {LOOPS[sid]}", 26), 9.5, TEAL_900, 500, MONO))
+        svg.append(text_lines(x + 8, y + 17 + 15 * len(lines) + 4, wrap(f"↺ {LOOPS[sid]}", 26), 9.5, LOOP, 500, MONO))
 
 # flow labels on top: try positions along each horizontal segment, skip spots that hit a box or a placed label
 box_rects = [(*box(st), BOX_W, BOX_H) for st in STEPS]
@@ -252,21 +273,21 @@ for pts, label in sorted(labels, key=hlen):
         choice = (cx - w / 2, cy - 8, w, 15)
     placed.append(choice)
     x, y, _, _ = choice
-    svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="15" fill="#ffffff" stroke="{N200}"/>')
-    svg.append(text_lines(x + w / 2, y + 11.5, [label], 9.5, N800, 400, MONO, "middle"))
+    svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="15" fill="{LABEL_BG}" stroke="{LINE}"/>')
+    svg.append(text_lines(x + w / 2, y + 11.5, [label], 9.5, LABEL_TEXT, 400, MONO, "middle"))
 
 # legend
 ly = HEAD_H + LANE_H * len(LANES) + 26
-items = [("Human", N950, "#ffffff"), ("Agent", TEAL_700, TEAL_50), ("System", ORANGE_500, ORANGE_50)]
+items = [("Human", HUMAN_STROKE, BOX), ("Agent", AGENT_STROKE, BOX), ("System", SYSTEM_STROKE, BOX)]
 lx = 12
 for name, stroke, fill in items:
     svg.append(f'<rect x="{lx}" y="{ly - 11}" width="22" height="14" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>')
-    svg.append(text_lines(lx + 30, ly, [name], 12, N950))
+    svg.append(text_lines(lx + 30, ly, [name], 12, TEXT))
     lx += 110
-svg.append(text_lines(lx + 20, ly, ["Arrows: an exchange between two participants, labelled with the channel it uses."], 12, N800))
-svg.append(text_lines(12, ly + 26, ["object-engineering · makigami of one working day · https://github.com/object-pl/object-engineering"], 10, N600, 400, MONO))
+svg.append(text_lines(lx + 20, ly, ["Arrows: an exchange between two participants, labelled with the channel it uses."], 12, MUTED))
+svg.append(text_lines(12, ly + 26, ["object-engineering · makigami of one working day · https://github.com/object-pl/object-engineering"], 10, MUTED, 400, MONO))
 
 svg.append("</svg>")
-out = Path(__file__).with_name("makigami.svg")
+out = Path(__file__).with_name("makigami.svg" if THEME == "dark" else "makigami-light.svg")
 out.write_text("\n".join(svg), encoding="utf-8")
 print(f"wrote {out} ({W}x{H})")
