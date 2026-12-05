@@ -1,0 +1,31 @@
+# 2. Project setup
+
+A project starts with three spaces and two team decisions.
+
+## Spaces
+
+| Space | Content |
+|---|---|
+| Board in the task tracker | Epics, stories and tasks. Each issue carries only links to the wiki and short progress comments. |
+| Workspace on the wiki | End states in `plans/`, roadmaps with reports, project rules, the test suite, decision records, incident analyses. |
+| Board for agents | Tasks that agents hand to each other, for example the implementing agent's request to the test agent to check a scenario. |
+
+The wiki is the only place with full text. A tracker issue links to its end-state page and does not copy it. When a decision is recorded, the tracker and the chat get one line with a link.
+
+Keeping each project in its own spaces also keeps clients apart: an agent working on one project reads only that project's workspace.
+
+## Team decision 1: the test suite
+
+At the start of the project the team decides which kinds of test the project runs, with which tools and thresholds, and records it on the wiki. Agents read the test suite from there. [Testing](06-testing.md) lists the kinds of test that every project runs and the ones a project chooses.
+
+## Team decision 2: how the project deploys
+
+Every project records its deployment path on the wiki: which environments exist, what CI deploys on its own, and how a change is rolled back. One rule holds in every project: deployment to production waits for a human's confirmation.
+
+## Project rules
+
+Project rules are conventions and architectural decisions that every agent in the project follows, for example "all public endpoints are versioned under `/v1`". They live in the project workspace on the wiki.
+
+An agent proposes a new rule or a change to a rule during a conversation with its human. The human approves, and the agent writes the rule to the wiki. Other team members see the new rule in their next [morning review](03-morning-review.md) and can object to it there.
+
+Preferences of one person, such as the order in which they want matters presented or their working hours, stay in that person's local agent memory and are not project rules.

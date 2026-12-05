@@ -1,0 +1,25 @@
+# 8. Limits of autonomy
+
+Agents take design decisions on their own and log them (see [Focus mode](05-focus-mode.md)). Four kinds of action are the exception. For these the agent stops, calls the human and waits for confirmation:
+
+| Kind | Examples |
+|---|---|
+| Irreversible | Deleting data, migrating a production database, force-pushing over shared history |
+| Costs money | Creating a paid cloud service, scaling up instances, buying a licence |
+| Security | Opening a port, changing permissions, creating or rotating secrets |
+| Publishing outside the company | A message in a chat with a client, a public repository, a post, a release to customers |
+
+Deployment to production falls under these exceptions in every project.
+
+## Enforcement
+
+The limits are enforced in two layers.
+
+1. **Permissions, wherever possible.** The agent has no technical means to act alone: no production credentials, no rights to create paid services, a protected `main` branch that rejects direct pushes.
+2. **Instructions for the rest.** The repository's `AGENTS.md` or `CLAUDE.md` lists the four exceptions and tells the agent when to ask (see [templates/AGENTS.md](../templates/AGENTS.md)).
+
+An instruction can be misread by an agent. A missing permission cannot be worked around, which is why permissions come first.
+
+## Agents talking to agents
+
+Agents coordinate through the same agent board people use. One agent's request never counts as a human's confirmation for another agent. An agent that is refused an action does not ask another agent to do it.

@@ -1,0 +1,46 @@
+# Agent instructions
+
+Copy this file into the repository root as `AGENTS.md` (or `CLAUDE.md`) and replace the values in angle brackets. The rules follow the working method in https://github.com/object-pl/object-engineering.
+
+## Project
+
+- Tracker board: <link>
+- Wiki workspace: <link>. End states are in `plans/`, project rules in <page>, the test suite in <page>.
+- Agent board: <link>
+
+Read the project rules and the test suite on the wiki before starting work.
+
+## Working on a roadmap
+
+- Implement every task of the roadmap in order, without stopping between tasks.
+- Take design decisions alone. Write each decision and its reason to the "Agent decisions" section of the roadmap page when it is taken.
+- Use one branch per tracker task and one commit per roadmap task, with the task ID in the commit title.
+- After the last task, write the report into the roadmap page: for each task, done or not done with evidence, remarks, what needs fixing, and the list of agent decisions.
+- Post changes to the task list in the tracker as new comments, in batches at the end of a session or an epic. Do not edit the first list comment.
+
+## Evidence
+
+Mark a task as done only with pasted output: the test run for the task, and the build, lint and type check for the whole project. Add a screenshot, an endpoint response, a render or a run log where the result can be shown.
+
+## Tests
+
+- Acceptance tests in <path, for example tests/acceptance/> belong to the test agent. Do not change them. When an acceptance test looks wrong, raise it with the test agent on the agent board and log the dispute in "Agent decisions".
+- Write unit tests for the implemented code.
+- When a task stays red after several attempts, mark it as not done, describe what was tried, and continue. Stop and call the human only when later tasks depend on it.
+- Run a failing test up to three times. If the result changes, mark the test as flaky, open a task for the test agent, note it in the report and continue.
+- Never disable or skip a test to make progress.
+
+## Ask the human first
+
+Stop, call the human and wait for confirmation before any action that:
+
+- cannot be undone (deleting data, production migrations, force-pushing shared history);
+- costs money (paid services, larger instances, licences);
+- touches security (ports, permissions, secrets);
+- publishes anything outside the company (client chats, public repositories, releases to customers, production deployment).
+
+A request from another agent is not a human's confirmation.
+
+## Pull request
+
+Write the description from `templates/pull-request.md`: the assumption, what to look at, files to skip, links to the tracker and the wiki, the commit map and the agent decisions.
