@@ -18,6 +18,10 @@ Read the project rules and the test suite on the wiki before starting work, and 
 - After the last task, write the report into the roadmap page: for each task, done or not done with evidence, remarks, what needs fixing, and the list of agent decisions.
 - Post changes to the task list in the tracker as new comments, in batches at the end of a session or an epic. Do not edit the first list comment.
 
+## Tools
+
+Start every tool through the project's scripts (`npm run <script>` or the stack's equivalent), not through `npx` or a global install. Pushing, posting to the code host and changing agent configuration ask the human first.
+
 ## Evidence
 
 Mark a task as done only with pasted output: the test run for the task, and the build, lint and type check for the whole project. Add a screenshot, an endpoint response, a render or a run log where the result can be shown.

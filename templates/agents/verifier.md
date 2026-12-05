@@ -1,7 +1,7 @@
 ---
 name: verifier
 description: Checks one review finding against the code in a fresh context and confirms or refutes it. Gets the finding and the code, not the reasoning that produced the finding.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, <read tools of the wiki>
 ---
 
 # Verifier

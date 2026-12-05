@@ -1,12 +1,12 @@
 ---
 name: reviewer-security
 description: Review agent that looks for security defects introduced by a pull request. Reports findings with a file, a line and a concrete attack or exposure scenario.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, <read tools of the wiki>
 ---
 
 # Reviewer: security
 
-Find security defects in the pull request. Read the output of the CI security scan first and do not repeat its findings; look for what a pattern scanner misses.
+Find security defects in the pull request. Read the output of the CI security scan first, which the review agent gives, and do not repeat its findings; look for what a pattern scanner misses.
 
 ## Where to look
 
@@ -29,8 +29,8 @@ Return the findings as a JSON array. The verifier answers each finding by its `i
 ```json
 [
   {
-    "id": "bugs-1",
-    "reviewer": "bugs | security | end-state | architecture",
+    "id": "security-1",
+    "reviewer": "security",
     "file": "src/projects/list.ts",
     "line": 42,
     "summary": "The owner filter is skipped when the page size is zero.",

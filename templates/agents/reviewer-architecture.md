@@ -1,7 +1,7 @@
 ---
 name: reviewer-architecture
 description: Review agent that checks a pull request against the project rules on the wiki and the structure of the existing code.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, <read tools of the wiki>
 ---
 
 # Reviewer: architecture
@@ -29,8 +29,8 @@ Return the findings as a JSON array. The verifier answers each finding by its `i
 ```json
 [
   {
-    "id": "bugs-1",
-    "reviewer": "bugs | security | end-state | architecture",
+    "id": "architecture-1",
+    "reviewer": "architecture",
     "file": "src/projects/list.ts",
     "line": 42,
     "summary": "The owner filter is skipped when the page size is zero.",

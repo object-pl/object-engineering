@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Nothing on this page may load from outside except the stylesheet and its fonts, so that text from a source cannot send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://themes.apps.object.pl; font-src https://themes.apps.object.pl; img-src data: file:; form-action 'none'; base-uri 'none'">
 <title>Decision document</title>
 <!-- The team's design system goes here. This one is Object's kit; any stylesheet works. -->
 <link rel="stylesheet" href="https://themes.apps.object.pl/api/kit/kit.css">
@@ -37,8 +39,10 @@
 <!--
   The morning review fills this block and nothing else. Fields:
   date; missingSources [{source, reason}]; matters [{id, project, source, link, title,
-  summary, contextHtml, multiple, options [{label, reason}], recommended, postToSource}].
-  contextHtml may hold images and diagrams. The data below is an invented example.
+  summary, contextHtml, multiple, options [{label, reason}], recommended, postToSource}];
+  drafts [{board, title, body}].
+  contextHtml is the agent's own text with quotes escaped; images are data: URLs or local
+  files. Write <\/ for every </ inside this block. The data below is an invented example.
 -->
 <script type="application/json" id="data">
 {
@@ -62,7 +66,8 @@
       "recommended": "Cap at 100 and return 400 above it",
       "postToSource": "auto"
     }
-  ]
+  ],
+  "drafts": []
 }
 </script>
 <script>
@@ -81,7 +86,7 @@
       const name = `opt-${esc(m.id)}`;
       const options = m.options.map((o) => {
         const rec = o.label === m.recommended;
-        return `<label class="option"><input type="${type}" name="${name}" value="${esc(o.label)}"${rec ? ' checked' : ''}> ${esc(o.label)}`
+        return `<label class="option"><input type="${type}" name="${name}" value="${esc(o.label)}"> ${esc(o.label)}`
           + (rec ? '<span class="recommended">recommended</span>' : '') + '</label>'
           + (rec && o.reason ? `<div class="reason">${esc(o.reason)}</div>` : '');
       }).join('');
@@ -100,10 +105,13 @@
     return {
       date: data.date,
       missingSources: data.missingSources || [],
+      drafts: data.drafts || [],
       decisions: data.matters.map((m) => {
         const el = document.querySelector(`.matter[data-id="${CSS.escape(m.id)}"]`);
         return {
           id: m.id,
+          project: m.project,
+          title: m.title,
           source: m.source,
           link: m.link,
           options: m.options.map((o) => o.label),
@@ -117,7 +125,10 @@
   }
 
   document.getElementById('save').addEventListener('click', async () => {
-    const json = JSON.stringify(collect(), null, 2);
+    const result = collect();
+    const open = result.decisions.filter((d) => d.chosen.length === 0).length;
+    if (open && !confirm(`${open} matter(s) have no answer and stay open. Save anyway?`)) return;
+    const json = JSON.stringify(result, null, 2);
     const name = `${data.date}.json`;
     const status = document.getElementById('status');
     if (window.showSaveFilePicker) {

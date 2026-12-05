@@ -3,17 +3,30 @@
   "title": "Decision log entry",
   "description": "Answers saved from one morning decision document. Stored locally next to the HTML document of the same date.",
   "type": "object",
-  "required": ["date", "decisions"],
+  "required": [
+    "date",
+    "decisions"
+  ],
   "properties": {
-    "date": { "type": "string", "format": "date" },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
     "missingSources": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["source", "reason"],
+        "required": [
+          "source",
+          "reason"
+        ],
         "properties": {
-          "source": { "type": "string" },
-          "reason": { "type": "string" }
+          "source": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
         }
       }
     },
@@ -21,23 +34,83 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "source", "link", "chosen"],
+        "required": [
+          "id",
+          "project",
+          "title",
+          "source",
+          "link",
+          "chosen"
+        ],
         "properties": {
-          "id": { "type": "string", "description": "ID of the matter, for example the tracker issue key" },
-          "source": { "type": "string", "description": "System the matter came from, for example tracker, wiki, agent board, chat" },
-          "link": { "type": "string", "format": "uri" },
-          "options": { "type": "array", "items": { "type": "string" } },
-          "recommended": { "type": "string" },
+          "id": {
+            "type": "string",
+            "description": "ID of the matter, for example the tracker issue key"
+          },
+          "project": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "System the matter came from, for example tracker, wiki, agent board, chat"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended": {
+            "type": "string"
+          },
           "chosen": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "description": "Selected options; one item for a select, several for a multiselect"
           },
-          "remark": { "type": "string" },
+          "remark": {
+            "type": "string"
+          },
           "postToSource": {
             "type": "string",
-            "enum": ["auto", "confirm", "none"],
+            "enum": [
+              "auto",
+              "confirm",
+              "none"
+            ],
             "description": "auto: internal space, post the mention at once; confirm: space with external people, wait for the human"
+          }
+        }
+      }
+    },
+    "drafts": {
+      "type": "array",
+      "description": "Tasks the morning review prepared for other agents; the briefing posts them after the person has seen them",
+      "items": {
+        "type": "object",
+        "required": [
+          "board",
+          "title",
+          "body"
+        ],
+        "properties": {
+          "board": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
           }
         }
       }

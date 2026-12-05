@@ -33,7 +33,9 @@ Every project runs these:
 | Security scan | Finds known vulnerability patterns and vulnerable dependencies | Semgrep, CodeQL, a dependency scanner |
 | Mutation, on changed code only | Breaks the changed code on purpose and checks that some test fails | Stryker, cargo-mutants |
 
-Starting thresholds, which the team adjusts: every acceptance and unit test passes, no lint warnings, no security findings at severity high or above, and a mutation score of at least 70 %. "Changed code" for mutation tests means the files the pull request changes, taken from `git diff --name-only <base>...HEAD`.
+Starting thresholds, which the team adjusts: every acceptance and unit test passes, no lint warnings, no security findings at severity high or above, and a mutation score of at least 70 %. "High or above" maps to `ERROR` in Semgrep, `error` in CodeQL and `--audit-level=high` in `npm audit`.
+
+"Changed code" for mutation tests means the changed source files: `git diff --name-only <base>...HEAD`, without tests, configuration and documentation. When a pull request changes no source file, the mutation job passes without running.
 
 Mutation testing answers whether an agent's tests catch anything at all. A test written by the same agent as the code often confirms what the code does instead of what it should do. They run on the pull request's changed code, because a run over the whole repository takes hours.
 
@@ -52,11 +54,12 @@ A project chooses from these and records its choice in the test suite on the wik
 
 ## Who writes which tests
 
-- A separate **test agent** writes the acceptance tests. It works in its own context, from the end state on the wiki only, and does not see the implementation. The end state names the public interface the tests use, including how a scenario sets up its state (a fixture helper, a seed endpoint, a data file); without it the test agent cannot write a `Given` step.
+- A separate **test agent** writes the acceptance tests. It runs in its own session, not as a subagent of the implementing agent, because a subagent gets its task from an agent that has read the code. It works from the end state on the wiki only, and its permission settings deny reading the source folders, so it cannot see the implementation.
+- The test suite page names the public interface the tests use, including how a scenario sets up its state (a fixture helper, a seed endpoint, a data file). An end state that needs a different interface names it, and the end state wins. Declarations the tests need, such as the fixture helper's signature, live outside the source folders, for example in `testkit/` or `docs/`.
 - The **implementing agent** writes unit tests while it works. Mutation testing checks whether they catch anything.
 - The implementing agent does not change acceptance tests. When it believes an acceptance test is wrong, it raises it with the test agent on the agent board. The test agent fixes the test or refuses with a reason. Every such dispute goes into the "Agent decisions" section of the roadmap.
-- The two agents coordinate on their own, through the agent board. People can read that board, and every exchange between the agents can be traced later.
-- Commits from the test agent and from the implementing agent carry different author names in git: the test agent commits with `git commit --author="<Test Agent <address>>"`, and the implementing agent under the identity configured in the repository. The rule about acceptance tests is enforced by instructions ([templates/AGENTS.md](../templates/AGENTS.md)) and checked in review; CI does not block it.
+- The two agents coordinate on their own, through the agent board. The implementing agent opens a task there when an end state is agreed, and the test agent's session is started for it by the human or by the agent board, where the board can start agents itself. People can read that board, and every exchange between the agents can be traced later.
+- Commits from the test agent and from the implementing agent carry different author names in git: the test agent commits with `git commit --author="Test Agent <test-agent@example.com>"`, and the implementing agent under the identity configured in the repository. Any agent can pass `--author`, so the author name catches mistakes and proves nothing; a team that needs proof gives the test agent its own signing key and checks signatures in CI. The rule that the implementing agent does not change acceptance tests is enforced by instructions ([templates/AGENTS.md](../templates/AGENTS.md)) and checked in review.
 
 ## Where tests run
 

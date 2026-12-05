@@ -1,6 +1,7 @@
 ---
 name: review
 description: Runs the second pass of a pull request review with the reviewer. Starts the four review agents and the verifier, discusses the verified findings with the reviewer, and posts all comments in one batch.
+tools: Agent, Read, Glob, Grep, Bash, <read tools of the wiki>, <tools that post to the tracker or the chat>
 ---
 
 # Review
@@ -15,7 +16,7 @@ This file goes into the repository with the other agent definitions. It runs as 
 
 ## Steps
 
-1. Start the four review agents in parallel, each in its own context: `reviewer-bugs`, `reviewer-security`, `reviewer-end-state`, `reviewer-architecture`. Give each the diff, the commit map, the end state link and the project rules page. Do not give them the pull request description, which holds the "safe to skip" list, or the roadmap; the review covers every file.
+1. Start the four review agents in parallel, each in its own context: `reviewer-bugs`, `reviewer-security`, `reviewer-end-state`, `reviewer-architecture`. Give each the diff, the commit map, the end state link, the project rules page, the "Agent decisions" section of the roadmap and the logs of the CI run, including the security scan. Do not give them the pull request description, which holds the "safe to skip" list, or the roadmap's reports; the review covers every file.
 2. Collect the findings. Drop every finding without a file, a line and a failure scenario.
 3. Start one `verifier` per remaining finding, in a fresh context, with the finding and the code only. Drop the findings the verifier refutes.
 4. Merge duplicates: two findings about the same line and the same failure are one finding.

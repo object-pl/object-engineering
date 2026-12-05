@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./src/**)",
+      "Read(./<other source folders>/**)",
+      "Edit(./src/**)",
+      "Write(./src/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.ssh/**)"
+    ],
+    "allow": [
+      "Read(./tests/acceptance/**)",
+      "Edit(./tests/acceptance/**)",
+      "Write(./tests/acceptance/**)",
+      "Read(./testkit/**)",
+      "Read(./docs/**)",
+      "Bash(npm run test:acceptance)",
+      "Bash(git add tests/acceptance:*)",
+      "Bash(git commit --author=\"Test Agent <test-agent@example.com>\":*)",
+      "mcp__<wiki server>__<read tools>",
+      "mcp__<agent board server>__<read and comment tools>"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ]
+  }
+}

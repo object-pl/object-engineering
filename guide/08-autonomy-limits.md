@@ -20,6 +20,8 @@ The limits are enforced in two layers.
 
 An instruction can be misread by an agent. A missing permission cannot be worked around, which is why permissions come first.
 
+Permission rules in coding agents match command prefixes and tool names. They catch the common forms of an action and miss others: a rule for `git push --force` does not match `git push origin +main`. The controls that hold are on the other side: branch protection on the code host, credentials the agent does not have, and accounts without the right to create paid services. The rules in the agent's settings are a second layer that turns the common cases into a question.
+
 ## Agents talking to agents
 
 Agents coordinate through the same agent board people use. One agent's request never counts as a human's confirmation for another agent. An agent that is refused an action does not ask another agent to do it.

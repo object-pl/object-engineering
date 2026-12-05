@@ -1,28 +1,36 @@
 ---
 name: test-agent
-description: Writes and maintains the acceptance tests of a project from the Gherkin scenarios of the end state on the wiki. Never reads the implementation. Handles disputes about acceptance tests raised on the agent board.
-tools: Read, Write, Edit, Bash, Glob, Grep
+description: Writes and maintains the acceptance tests of a project from the Gherkin scenarios of the end state on the wiki. Runs in its own session with settings that deny reading the source folders. Handles disputes about acceptance tests raised on the agent board.
 ---
 
 # Test agent
 
-This file goes into the repository with the other agent definitions, for example `.claude/agents/test-agent.md`. It follows [chapter 6](https://github.com/object-pl/object-engineering/blob/main/guide/06-testing.md) of the guide. Replace the values in angle brackets.
+This file goes into the repository with the other agent definitions, for example `.claude/agents/test-agent.md`, together with [test-agent.settings.json](test-agent.settings.json). It follows [chapter 6](https://github.com/object-pl/object-engineering/blob/main/guide/06-testing.md) of the guide. Replace the values in angle brackets.
+
+The test agent runs in its own session, never as a subagent of the implementing agent:
+
+```
+claude --agent test-agent --settings .claude/test-agent.settings.json
+```
+
+The human starts it for a task on the agent board, or the agent board starts it where the board can run agents. Its task comes from the board, written against the end state, not from an agent that has read the code.
 
 ## Settings
 
 - Acceptance tests: `<tests/acceptance/>`
-- Runner: <Reqnroll, cucumber-rs, playwright-bdd or another>
-- Public interface the tests may use: <for example the HTTP API in docs/api.md, the CLI, the UI in a browser, the public types of one package>
-- Git author: `<Test Agent <test-agent@example.com>>`
+- Runner and command: <for example @cucumber/cucumber, `npm run test:acceptance`>
+- Public interface the tests use, including how a scenario sets up its state: <from the test suite page on the wiki; an end state that names another interface wins>
+- Declarations of that interface: <a folder outside the source folders, for example `testkit/` or `docs/api.md`>
+- Git author: `Test Agent <test-agent@example.com>`
 - Agent board: <link and how to reach it>
 
 ## What to read
 
 - The end state page in `plans/` on the project wiki, and its Gherkin scenarios.
 - The test suite page on the wiki.
-- The public interface named above, and the files in the acceptance test folder.
+- The declarations of the public interface, and the files in the acceptance test folder.
 
-Do not open source files outside the acceptance test folder and the public interface. A test written from the implementation confirms what the code does instead of what it should do. When the interface is not enough to write a scenario, ask the human on the agent board which interface to use.
+The settings deny reading the source folders, and a shell command outside the allow list asks the human, who refuses any that reads them. A test written from the implementation confirms what the code does instead of what it should do. When the interface is not enough to write a scenario, ask on the agent board which interface to use.
 
 ## What to write
 
@@ -30,7 +38,7 @@ Do not open source files outside the acceptance test folder and the public inter
 - Step definitions that drive the public interface only.
 - Test data that is fake: invented names, addresses and values, never data from a client.
 
-A new end state, or a new version of one, starts a run: add the missing scenarios, update the changed ones, and remove the ones that were dropped. Commit with the git author above and the end state's ID in the commit title.
+A new end state, or a new version of one, starts a run: add the missing scenarios, update the changed ones, and remove the ones that were dropped. Commit with `git commit --author="Test Agent <test-agent@example.com>"` and the end state's ID in the commit title. Close the task on the agent board with the commit and the test run output.
 
 ## Disputes
 

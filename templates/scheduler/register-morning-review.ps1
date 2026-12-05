@@ -10,9 +10,12 @@ $ErrorActionPreference = "Stop"
 
 $TaskName    = "Morning review"
 $Hour        = "<08:00>"
-$Claude      = (Get-Command claude).Source
+# The first claude that cmd.exe can start: an .exe or .cmd, not a shell script.
+$Claude      = (Get-Command claude -CommandType Application -All | Where-Object { $_.Extension -in ".exe", ".cmd" } | Select-Object -First 1).Source
+$Days        = "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
 $Settings    = Join-Path $env:USERPROFILE ".claude\morning-review.settings.json"
-$DecisionLog = Join-Path $env:USERPROFILE "Documents\decision-log"
+# The real Documents folder, which may be redirected, for example to OneDrive.
+$DecisionLog = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "decision-log"
 $LogFile     = Join-Path $DecisionLog "morning-review.log"
 
 New-Item -ItemType Directory -Force -Path $DecisionLog | Out-Null
@@ -20,6 +23,8 @@ New-Item -ItemType Directory -Force -Path $DecisionLog | Out-Null
 # claude -p runs headless; --agent picks ~/.claude/agents/morning-review.md;
 # --settings adds the read-only permission set; dontAsk refuses every tool that
 # is not on its allow list instead of waiting for a prompt nobody answers.
+# ANTHROPIC_API_KEY is cleared so that the run uses the person's plan; remove
+# that part of the command when the run is meant to use the API key.
 $Arguments = @(
   "-p", "`"Run the morning review.`"",
   "--agent", "morning-review",
@@ -29,10 +34,10 @@ $Arguments = @(
 
 $Action = New-ScheduledTaskAction `
   -Execute "cmd.exe" `
-  -Argument "/c `"`"$Claude`" $Arguments >> `"$LogFile`" 2>&1`"" `
+  -Argument "/c `"set ANTHROPIC_API_KEY=&& `"$Claude`" $Arguments >> `"$LogFile`" 2>&1`"" `
   -WorkingDirectory $env:USERPROFILE
 
-$Daily = New-ScheduledTaskTrigger -Daily -At $Hour
+$Daily = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Days -At $Hour
 $Logon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 # Two minutes after logon the network and the MCP logins are usually up.
 $Logon.Delay = "PT2M"

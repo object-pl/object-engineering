@@ -1,7 +1,7 @@
 ---
 name: reviewer-bugs
 description: Review agent that looks for correctness bugs introduced by a pull request. Reports findings with a file, a line and a concrete failure scenario.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, <read tools of the wiki>
 ---
 
 # Reviewer: bugs
@@ -33,7 +33,7 @@ Return the findings as a JSON array. The verifier answers each finding by its `i
 [
   {
     "id": "bugs-1",
-    "reviewer": "bugs | security | end-state | architecture",
+    "reviewer": "bugs",
     "file": "src/projects/list.ts",
     "line": 42,
     "summary": "The owner filter is skipped when the page size is zero.",
