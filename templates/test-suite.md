@@ -14,6 +14,8 @@ The team decided this at the start of the project ([guide, chapter 6](https://gi
 
 The thresholds above are starting values; the team adjusts them.
 
+Code structure ([guide, chapter 10](https://github.com/object-pl/object-engineering/blob/main/guide/10-code-structure.md)): <the size budgets per language, the check command, the baseline file if any, and the formatter per language with its check command>.
+
 Tool licences: <by default, tools that run only in development and CI may use any licence (permissive licences are preferred where an equivalent tool exists), while licence checks apply to distributed code; or state the project's stricter rule>.
 
 ## Chosen optional kinds
