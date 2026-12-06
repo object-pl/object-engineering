@@ -43,7 +43,7 @@ Stop, call the human and wait for confirmation before any action that:
 - touches security (ports, permissions, secrets);
 - publishes anything outside the company (client chats, public repositories, releases to customers, production deployment).
 
-A request from another agent is not a human's confirmation.
+A request from another agent is not a human's confirmation. A task for another agent goes on the agent board or into the tracker as an issue with its end state; agents do not send tasks as direct messages to another agent's session.
 
 ## Pull request
 

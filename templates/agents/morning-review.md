@@ -16,6 +16,7 @@ This file goes into the agent's user-level configuration on one person's machine
   - agent board: <product, MCP server or CLI, the boards to read>
   - chat: <product, MCP server or CLI, the teams and chats to read>
   - code host: <product, CLI, the repositories to read>
+  A source behind an access proxy such as Cloudflare Access, or reachable only from a server, is read through a local wrapper script: the script allows `GET` requests only, checks the API path against a character whitelist before passing it to `ssh`, uses a read-scoped token kept on the server, and is the only command allowed for that source in `morning-review.settings.json`.
 - Decision log folder: <for example ~/Documents/decision-log>
 - State file: `<decision log folder>/state.json`, which holds the time of the last finished review.
 - Decision document skeleton: [decision-document.html](https://github.com/object-pl/object-engineering/blob/main/templates/decision-document.html), stored in the decision log folder as `skeleton.html`

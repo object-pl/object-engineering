@@ -35,7 +35,7 @@ Every project runs these:
 
 Starting thresholds, which the team adjusts: every acceptance and unit test passes, no lint warnings, no security findings at severity high or above, and a mutation score of at least 70 %. "High or above" maps to `ERROR` in Semgrep, `error` in CodeQL and `--audit-level=high` in `npm audit`.
 
-"Changed code" for mutation tests means the changed source files: `git diff --name-only <base>...HEAD`, without tests, configuration and documentation. When a pull request changes no source file, the mutation job passes without running.
+"Changed code" for mutation tests means the changed source files: `git diff --name-only <base>...HEAD`, without tests, configuration and documentation. When a pull request changes no source file, the mutation job passes without running. Script templates for pull requests are in [templates/ci/mutants-pr.sh](../templates/ci/mutants-pr.sh) for Rust and [templates/ci/stryker-pr.sh](../templates/ci/stryker-pr.sh) for .NET and TypeScript.
 
 Mutation testing answers whether an agent's tests catch anything at all. A test written by the same agent as the code often confirms what the code does instead of what it should do. They run on the pull request's changed code, because a run over the whole repository takes hours.
 

@@ -14,6 +14,8 @@ The team decided this at the start of the project ([guide, chapter 6](https://gi
 
 The thresholds above are starting values; the team adjusts them.
 
+Tool licences: <by default, tools that run only in development and CI may use any licence (permissive licences are preferred where an equivalent tool exists), while licence checks apply to distributed code; or state the project's stricter rule>.
+
 ## Chosen optional kinds
 
 | Kind | Tool | Command | Threshold | Runs |

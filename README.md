@@ -68,6 +68,7 @@ Read every chapter in [guide/](guide/) and every file in [templates/](templates/
 - the local folder for the decision log, by default `decision-log` in the user's real documents folder (on Windows it is often redirected to OneDrive), and the folder for review worktrees;
 - which account the scheduled run uses: the person's plan, or an API key found in the environment;
 - the project's test suite: the mandatory kinds from [chapter 6](guide/06-testing.md) with the project's tools and thresholds, the optional kinds the team chooses, and the interface acceptance tests use to set up state;
+- the rule for tool licences, by default allowing any licence for tools that run only in development and CI (permissive licences are preferred where an equivalent tool exists) and checking licences on distributed code ([chapter 6](guide/06-testing.md)), or a stricter rule for the project;
 - the git author name and address of the test agent;
 - the deployment path: environments, what CI deploys on its own, how a change is rolled back.
 
@@ -79,21 +80,32 @@ Read every chapter in [guide/](guide/) and every file in [templates/](templates/
 
 The MCP servers for the tracker, wiki, agent board and chat must be configured at user scope, because the scheduled run starts in the home folder, and `claude mcp list` run headless must show them connected. Personal preferences go to `<decision log folder>/preferences.md`, which both the morning review and the briefing read.
 
+When a source such as a code host or a tracker is behind an access proxy such as Cloudflare Access, or is reachable only from a server, the adopting agent writes a small read-only wrapper script instead of allowing `ssh` or `curl` directly. The script sends `GET` requests only and keeps the token with read scopes on `<server>`. It checks the API path against a character whitelist before passing it to `ssh`, and `morning-review.settings.json` allows only that script (for example `Bash(~/bin/source-get.sh:*)`):
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+path="${1:?}"
+re='^/api/v1/[A-Za-z0-9._/?&=%-]+$'
+[[ "$path" =~ $re && "$path" != *..* ]] || exit 1
+ssh <server> "curl -fsSg --request GET -H \"Authorization: Bearer \$(cat \"\$HOME/.config/read-token\")\" 'http://127.0.0.1:<port>${path}'"
+```
+
 Where the agent may not write to its own configuration folder, it writes the files to a staging folder whose path does not contain `.claude`, and gives the human the copy commands. Prepare the scheduler entry from [templates/scheduler/](templates/scheduler/): `register-morning-review.ps1` for Windows, `morning-review.crontab` for Linux and macOS. Create the decision log folder.
 
-**3. Set up the project's wiki workspace.** Create the pages `plans/index` and `decisions/index` (a wiki folder exists through its pages), and the pages `project-rules`, `test-suite` and `deployment` from [templates/project-rules.md](templates/project-rules.md), [templates/test-suite.md](templates/test-suite.md) and [templates/deployment.md](templates/deployment.md), filled in with the answers from step 1. End states, roadmaps and decision records are written later from [templates/end-state.md](templates/end-state.md), [templates/roadmap.md](templates/roadmap.md) and [templates/decision-record.md](templates/decision-record.md).
+**3. Set up the project's wiki workspace.** Create the pages `plans/index` and `decisions/index` (a wiki folder exists through its pages), and the pages `project-rules`, `test-suite` and `deployment` from [templates/project-rules.md](templates/project-rules.md), [templates/test-suite.md](templates/test-suite.md) and [templates/deployment.md](templates/deployment.md), filled in with the answers from step 1. The `test-suite` page records the tool licence rule from step 1. End states, roadmaps and decision records are written later from [templates/end-state.md](templates/end-state.md), [templates/roadmap.md](templates/roadmap.md) and [templates/decision-record.md](templates/decision-record.md).
 
 **4. Prepare the repository** on a branch named `adopt-working-method`:
 
 - [templates/AGENTS.md](templates/AGENTS.md) as `AGENTS.md` in the root, filled in; for Claude Code also a `CLAUDE.md` whose only line is `@AGENTS.md`;
 - [templates/pull-request.md](templates/pull-request.md) where the code host reads pull request templates, for example `.github/pull_request_template.md`;
 - the acceptance test folder with the Gherkin runner for the stack ([chapter 6](guide/06-testing.md)) and one passing example scenario;
-- a CI job that runs every mandatory kind of test on pull requests, with mutation tests on the changed source files only;
+- a CI job that runs every mandatory kind of test on pull requests, with mutation tests on the changed source files only ([templates/ci/mutants-pr.sh](templates/ci/mutants-pr.sh) for Rust, [templates/ci/stryker-pr.sh](templates/ci/stryker-pr.sh) for .NET and TypeScript);
 - a script in the project's task runner for every tool (`npm run test:acceptance`, `npm run mutation`), so that agents never start tools through `npx`, which the permission settings put behind a question.
 
 **5. Prepare the agent definitions and permissions.** Fill in the files from [templates/agents/](templates/agents/) other than the three in step 2:
 
-- `test-agent.md` with `test-agent.settings.json`. The test agent runs in its own session (`claude --agent test-agent --settings .claude/test-agent.settings.json`), started by the human or by the agent board for a task there, never as a subagent of the implementing agent. Its settings deny reading the source folders;
+- `test-agent.md` with `test-agent.settings.json`. The test agent runs in its own session (`claude --agent test-agent --settings .claude/test-agent.settings.json`), started by the human or by the agent board for a task there, never as a subagent of the implementing agent. Tasks for the test agent are opened on the agent board or in the tracker as issues with their end state ([chapter 8](guide/08-autonomy-limits.md)); agents do not send tasks as direct messages to another agent's session. Its settings deny reading the source folders;
 - `review.md`, which runs as the main agent of the reviewer's session (`claude --agent review`), because a subagent cannot start other subagents;
 - the subagents that `review.md` starts: `reviewer-bugs.md`, `reviewer-security.md`, `reviewer-end-state.md`, `reviewer-architecture.md` and `verifier.md`. Replace the placeholder in their `tools:` lines with the read tools of the wiki.
 
