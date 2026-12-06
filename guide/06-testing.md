@@ -39,6 +39,8 @@ Starting thresholds, which the team adjusts: every acceptance and unit test pass
 
 Mutation testing answers whether an agent's tests catch anything at all. A test written by the same agent as the code often confirms what the code does instead of what it should do. They run on the pull request's changed code, because a run over the whole repository takes hours.
 
+Tools that only run in development and CI, such as Semgrep (LGPL engine, rules under their own licence), are allowed under any licence, because nothing of theirs is distributed. Permissive licences (MIT, Apache, BSD) are preferred where an equivalent tool exists. The licence matters for code that ships: a library linked into a distributed product counts as distributed, and the licence check for dependencies (for example `cargo deny`) covers it.
+
 A project chooses from these and records its choice in the test suite on the wiki:
 
 | Kind | Purpose | Example tools |
