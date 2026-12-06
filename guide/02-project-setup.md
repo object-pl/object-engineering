@@ -28,4 +28,6 @@ Project rules are conventions and architectural decisions that every agent in th
 
 An agent proposes a new rule or a change to a rule during a conversation with its human. The human approves, and the agent writes the rule to the wiki. Other team members see the new rule in their next [morning review](03-morning-review.md) and can object to it there.
 
+Any rule can have an exception: a project rule, a threshold from [Testing](06-testing.md) or a budget from [Code structure](10-code-structure.md). The agent takes the exception on its own when it has a good reason, and writes the rule, the place and the reason to the "Agent decisions" section of the roadmap. The pull request lists it under "Exceptions to rules", and the reviewer checks the reason there. A reason the reviewer does not accept is a finding like any other. The four limits of [autonomy](08-autonomy-limits.md) are not rules of this kind: they define when the agent asks, so an exception to them is a question to the human.
+
 Preferences of one person, such as the order in which they want matters presented or their working hours, stay in that person's local agent memory and are not project rules.

@@ -22,6 +22,10 @@
 |---|---|
 | `<sha>` | T1 <title> |
 
+## Exceptions to rules
+
+- <rule (project rule ID, threshold or budget)> in <where>, because <reason>. Write "none" when there are none.
+
 ## Decisions the agent took alone
 
 - <decision and reason> (full list: <link to "Agent decisions">)

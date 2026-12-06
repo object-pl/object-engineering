@@ -10,7 +10,7 @@ Check the pull request against the project rules page on the wiki and against th
 
 ## What to check
 
-- Every project rule. A violated rule is a finding with the rule quoted.
+- Every project rule. A violated rule is a finding with the rule quoted, unless the "Agent decisions" section records it as an exception with a reason. Judge the reason: an exception without one, or with a reason that does not hold for this code, is a finding.
 - Duplication: new code that repeats a function, type or service the repository already has. Name the existing one.
 - Dependencies that run the wrong way, for example a core package that imports a UI package.
 - Public interfaces changed without a version or a migration path, where the project rules require one.

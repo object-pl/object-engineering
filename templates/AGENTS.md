@@ -14,6 +14,7 @@ Read the project rules and the test suite on the wiki before starting work, and 
 
 - Implement every task of the roadmap in order, without stopping between tasks.
 - Take design decisions alone. Write each decision and its reason to the "Agent decisions" section of the roadmap page when it is taken.
+- Take an exception to a project rule, a test threshold or a size budget alone when there is a good reason. Log it in "Agent decisions" with the rule, the place and the reason, and list it under "Exceptions to rules" in the pull request.
 - Use one branch per tracker task and one commit per roadmap task, with the task ID in the commit title. Commit under the git identity configured in the repository; the test agent commits under its own author.
 - After the last task, write the report into the roadmap page: for each task, done or not done with evidence, remarks, what needs fixing, and the list of agent decisions.
 - Post changes to the task list in the tracker as new comments, in batches at the end of a session or an epic. Do not edit the first list comment.
@@ -47,4 +48,4 @@ A request from another agent is not a human's confirmation. A task for another a
 
 ## Pull request
 
-Write the description from <path of the pull request template, for example .github/pull_request_template.md>: the assumption, what to look at, files to skip, links to the tracker and the wiki, the commit map and the agent decisions.
+Write the description from <path of the pull request template, for example .github/pull_request_template.md>: the assumption, what to look at, files to skip, links to the tracker and the wiki, the commit map, the exceptions to rules and the agent decisions.
