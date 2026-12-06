@@ -27,4 +27,4 @@ CI runs one formatter per language in check mode: `cargo fmt --check`, `dotnet f
 
 ## Agents
 
-An implementing agent that reaches the line budget splits the file before it adds more, in a commit of its own. The reviewer then sees the move apart from the change. An agent does not add an entry to the baseline. When a file cannot be split without harm, for example a generated parser or a table of constants, the agent asks the human, and the exception goes into the project rules with its reason.
+An implementing agent that reaches the line budget splits the file before it adds more, in a commit of its own. The reviewer then sees the move apart from the change. The agent decides how to split on its own and does not stop to ask. When a file cannot be split without harm, for example a generated parser or a table of constants, the agent excludes it from the check in the check's configuration and writes the exclusion with its reason to the "Agent decisions" section of the roadmap, where the reviewer sees it.
