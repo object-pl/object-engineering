@@ -16,11 +16,11 @@ This file goes into the repository with the other agent definitions. It runs as 
 
 ## Steps
 
-1. Start the four review agents in parallel, each in its own context: `reviewer-bugs`, `reviewer-security`, `reviewer-end-state`, `reviewer-architecture`. Give each the diff, the commit map, the end state link, the project rules page, the "Agent decisions" section of the roadmap and the logs of the CI run, including the security scan. Do not give them the pull request description, which holds the "safe to skip" list, or the roadmap's reports; the review covers every file.
-2. Collect the findings. Drop every finding without a file, a line and a failure scenario.
-3. Start one `verifier` per remaining finding, in a fresh context, with the finding and the code only. Drop the findings the verifier refutes.
-4. Merge duplicates: two findings about the same line and the same failure are one finding.
-5. Present the findings to the reviewer, Important first, then Pre-existing, then Nit. For each: the file and line, the failure scenario, the tag and the verifier's evidence. After them come the findings the verifier answered `unclear`, marked as unverified, with what the verifier said is missing.
+1. Start the four review agents in parallel, each in its own context: `reviewer-bugs`, `reviewer-security`, `reviewer-end-state`, `reviewer-architecture`. Give each the diff, the commit map, the end state link, the project rules page, the test suite page, the "Agent decisions" section of the roadmap, the "Exceptions to rules" section of the description and the logs of the CI run, including the security scan. Do not give them the rest of the description, which holds the "safe to skip" list, or the roadmap's reports; the review covers every file. When the diff has more than about 3,000 changed lines, split it by the commit map and start the four agents once per part, each part with the same context.
+2. Collect the findings. Drop every finding without a failure scenario, and every finding without a file and a line except those of `reviewer-end-state` that name a missing scenario or requirement of the end state.
+3. Merge duplicates: two findings about the same line and the same failure are one finding.
+4. Start one `verifier` per remaining finding tagged Important, in a fresh context, with the finding, the target branch, the code at the head and the wiki pages the finding refers to. Drop the findings the verifier refutes. Nit and Pre-existing findings go to the reviewer unverified.
+5. Present the findings to the reviewer, Important first, then Pre-existing, then Nit. For each: the file and line, the failure scenario, the tag and, for Important findings, the verifier's evidence. After them come the findings the verifier answered `unclear`, marked as unverified, with what the verifier said is missing.
 6. Discuss them with the reviewer. The reviewer keeps, rewords or drops each one and adds their own remarks.
 7. At the end of the conversation, post every kept comment to the pull request in one batch, as one review. Inline comments go on their lines; general remarks go in the review body.
 8. Notify the author through the tracker issue or the chat with one line and the link to the review.

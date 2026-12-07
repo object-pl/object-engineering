@@ -19,6 +19,8 @@
   .meta { font-family: 'IBM Plex Mono', monospace; font-size: 12px; opacity: 0.75; margin-bottom: 10px; }
   .meta a { color: inherit; }
   .context img { max-width: 100%; }
+  .context pre { overflow-x: auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  .draft pre { white-space: pre-wrap; font-family: 'IBM Plex Mono', monospace; font-size: 12px; margin: 8px 0 0; }
   fieldset { border: 0; padding: 0; margin: 12px 0 0; }
   label.option { display: block; padding: 4px 0; }
   .recommended { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2cb39f; margin-left: 6px; }
@@ -33,6 +35,7 @@
   <h1 id="title"></h1>
   <div id="notices"></div>
   <div id="matters"></div>
+  <div id="drafts"></div>
 </main>
 <div class="bar"><span id="status"></span><button id="save" type="button">Save decisions</button></div>
 
@@ -41,8 +44,10 @@
   date; missingSources [{source, reason}]; matters [{id, project, source, link, title,
   summary, contextHtml, multiple, options [{label, reason}], recommended, postToSource}];
   drafts [{board, title, body}].
-  contextHtml is the agent's own text with quotes escaped; images are data: URLs or local
-  files. Write <\/ for every </ inside this block. The data below is an invented example.
+  contextHtml is the agent's own text with quotes escaped; the page keeps only simple
+  formatting tags, links to http(s) addresses and data: images, and drops everything else,
+  so text from a source cannot run code here. Write <\/ for every </ inside this block.
+  The data below is an invented example.
 -->
 <script type="application/json" id="data">
 {
@@ -73,6 +78,32 @@
 <script>
   const data = JSON.parse(document.getElementById('data').textContent);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const safeUrl = (u) => /^https?:\/\//i.test(String(u ?? '')) ? String(u) : '#';
+
+  // contextHtml passes through an allow list: these tags keep their text, links keep an
+  // http(s) href, images keep a data:image source, and every other tag and attribute is dropped.
+  const ALLOWED = new Set(['P', 'BR', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'B', 'I', 'CODE', 'PRE', 'BLOCKQUOTE',
+    'A', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'H4', 'SPAN', 'DIV']);
+  function clean(html) {
+    const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html');
+    const walk = (node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === Node.COMMENT_NODE) { child.remove(); continue; }
+        if (child.nodeType !== Node.ELEMENT_NODE) continue;
+        if (!ALLOWED.has(child.tagName)) { child.replaceWith(doc.createTextNode(child.textContent)); continue; }
+        for (const attr of [...child.attributes]) {
+          const keep = (child.tagName === 'A' && attr.name === 'href' && /^https?:\/\//i.test(attr.value))
+            || (child.tagName === 'IMG' && attr.name === 'src' && /^data:image\/(png|jpeg|gif|webp);/i.test(attr.value))
+            || (child.tagName === 'IMG' && attr.name === 'alt');
+          if (!keep) child.removeAttribute(attr.name);
+        }
+        if (child.tagName === 'A') { child.setAttribute('target', '_blank'); child.setAttribute('rel', 'noopener noreferrer'); }
+        walk(child);
+      }
+    };
+    walk(doc.body);
+    return doc.body.innerHTML;
+  }
   document.title = `Decision document ${data.date}`;
   document.getElementById('title').textContent = `Decision document ${data.date}`;
   document.getElementById('notices').innerHTML = (data.missingSources || [])
@@ -92,20 +123,31 @@
       }).join('');
       return `<section class="matter" data-id="${esc(m.id)}">
         <h3>${esc(m.title)}</h3>
-        <div class="meta">${esc(m.id)} · ${esc(m.source)} · <a href="${esc(m.link)}" target="_blank" rel="noopener">open source</a></div>
+        <div class="meta">${esc(m.id)} · ${esc(m.source)} · <a href="${esc(safeUrl(m.link))}" target="_blank" rel="noopener noreferrer">open source</a></div>
         <p>${esc(m.summary)}</p>
-        <div class="context">${m.contextHtml || ''}</div>
+        <div class="context">${clean(m.contextHtml)}</div>
         <fieldset>${options}</fieldset>
         <textarea placeholder="Remarks and clarifications"></textarea>
       </section>`;
     }).join('')
   ).join('');
 
+  // Draft tasks are shown in full and posted by the briefing only when ticked here.
+  const drafts = data.drafts || [];
+  if (drafts.length) document.getElementById('drafts').innerHTML = '<h2>Draft tasks</h2>' + drafts.map((d, i) =>
+    `<section class="matter draft" data-draft="${i}">
+      <h3>${esc(d.title)}</h3>
+      <div class="meta">${esc(d.board)}</div>
+      <pre>${esc(d.body)}</pre>
+      <label class="option"><input type="checkbox" class="approve"> Post this task</label>
+    </section>`).join('');
+
   function collect() {
     return {
       date: data.date,
       missingSources: data.missingSources || [],
-      drafts: data.drafts || [],
+      drafts: drafts.map((d, i) => ({ board: d.board, title: d.title, body: d.body,
+        approved: document.querySelector(`.draft[data-draft="${i}"] .approve`).checked })),
       decisions: data.matters.map((m) => {
         const el = document.querySelector(`.matter[data-id="${CSS.escape(m.id)}"]`);
         return {

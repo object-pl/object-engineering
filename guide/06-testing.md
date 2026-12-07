@@ -6,9 +6,12 @@ Tests are the evidence a reviewer reads instead of the full diff. This chapter c
 
 A roadmap task can be marked done in the report only with evidence attached:
 
-- the actual output of the test run for the task: which tests ran and how many passed, pasted from the runner (a sentence such as "tests pass" does not count);
-- the output of the build, the linter and the type checker for the whole project after the task;
-- where the result can be shown, an artefact: a screenshot of the UI, the response of an endpoint, a render of the geometry, a log of a run.
+- the commit of the task;
+- the counts from the runner for the task's tests: how many ran, passed and failed, copied from its summary line (a sentence such as "tests pass" does not count);
+- the result of the build, the linter and the type checker for the whole project after the task, as pass or fail with the number of errors and warnings;
+- where the result can be shown, an artefact: a screenshot of the UI, the response of an endpoint, a render of the geometry.
+
+Full logs stay in the runner and in CI. A failing task gets the lines of the log that show the failure.
 
 ## Gherkin scenarios
 
@@ -60,16 +63,18 @@ A project chooses from these and records its choice in the test suite on the wik
 - The test suite page names the public interface the tests use, including how a scenario sets up its state (a fixture helper, a seed endpoint, a data file). An end state that needs a different interface names it, and the end state wins. Declarations the tests need, such as the fixture helper's signature, live outside the source folders, for example in `testkit/` or `docs/`.
 - The **implementing agent** writes unit tests while it works. Mutation testing checks whether they catch anything.
 - The implementing agent does not change acceptance tests. When it believes an acceptance test is wrong, it raises it with the test agent on the agent board. The test agent fixes the test or refuses with a reason. Every such dispute goes into the "Agent decisions" section of the roadmap.
-- The two agents coordinate on their own, through the agent board. The implementing agent opens a task there when an end state is agreed, and the test agent's session is started for it by the human or by the agent board, where the board can start agents itself. People can read that board, and every exchange between the agents can be traced later.
-- Commits from the test agent and from the implementing agent carry different author names in git: the test agent commits with `git commit --author="Test Agent <test-agent@example.com>"`, and the implementing agent under the identity configured in the repository. Any agent can pass `--author`, so the author name catches mistakes and proves nothing; a team that needs proof gives the test agent its own signing key and checks signatures in CI. The rule that the implementing agent does not change acceptance tests is enforced by instructions ([templates/AGENTS.md](../templates/AGENTS.md)) and checked in review.
+- The two agents coordinate on their own, through the agent board. The implementing agent creates the task branch and opens a task there when an end state is agreed, and the test agent's session is started for it by the human or by the agent board, where the board can start agents itself. People can read that board, and every exchange between the agents can be traced later.
+- The acceptance tests come first. The test agent works in its own worktree, writes the tests for the end state, checks that they compile against the declared interface, and pushes them to the task branch as commit `T0`. The implementing agent starts the roadmap only after `T0` is on the branch, and the tests start red. A new version of the end state gets a new `T0` commit the same way before the next roadmap version.
+- The test agent signs its commits with its own SSH key, which exists only in the test agent's environment. A CI job ([templates/ci/acceptance-signatures.sh](../templates/ci/acceptance-signatures.sh)) fails the pull request when a commit that changes the acceptance tests or the interface declarations in `testkit/` is not signed with that key. This is the control that holds: the author name in git can be set by any agent, and a permission rule in the shared project settings would bind the test agent too.
+- Step definitions drive the public interface only. They do not read files of the repository outside the test data, and they do not print source code. The review checks this in the acceptance test code, together with the implementation of the setup interface, which must create the state a scenario describes and nothing that makes a scenario pass on its own.
 
 ## Where tests run
 
 | When | What runs | Where |
 |---|---|---|
 | During the roadmap | Unit and acceptance tests, build, lint | Locally, on the human's machine |
-| Before the report | The project's full test suite | Locally or on a CI runner on the local network |
-| On the pull request | Everything, including mutation tests and security scans | CI; its result is the evidence the reviewer reads |
+| Before the report | Every test that runs locally: unit, acceptance, build, lint | Locally or on a CI runner on the local network |
+| On the pull request | Everything, including mutation tests, security scans and the code structure check | CI; its result is the evidence the reviewer reads |
 
 ## Failing and flaky tests
 

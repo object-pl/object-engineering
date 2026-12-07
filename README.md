@@ -58,7 +58,7 @@ The method is set up by an agent. A person gives a coding agent the link to this
 
 Read every chapter in [guide/](guide/) and every file in [templates/](templates/) before changing anything. Raw text of any file is at `https://raw.githubusercontent.com/object-pl/object-engineering/main/<path>`. The guide is the specification; this list only gives the order.
 
-**1. Ask the human, one question at a time, with a suggested answer for each:**
+**1. Read the repository and the configuration already on the machine, then ask the human what is still open,** in a few groups of related questions with a suggested answer for each:
 
 - which products fill the roles in the Tools table, and how the agent reaches each of them (MCP server, CLI, API);
 - the person's login in each of those systems;
@@ -71,29 +71,29 @@ Read every chapter in [guide/](guide/) and every file in [templates/](templates/
 - the project's test suite: the mandatory kinds from [chapter 6](guide/06-testing.md) with the project's tools and thresholds, the optional kinds the team chooses, and the interface acceptance tests use to set up state;
 - the size budgets and the formatter for each language in the project ([chapter 10](guide/10-code-structure.md)), and whether existing code needs a baseline;
 - the rule for tool licences, by default allowing any licence for tools that run only in development and CI (permissive licences are preferred where an equivalent tool exists) and checking licences on distributed code ([chapter 6](guide/06-testing.md)), or a stricter rule for the project;
-- the git author name and address of the test agent;
+- the git author name and address of the test agent, and where its SSH signing key lives (only in the test agent's environment);
 - the deployment path: environments, what CI deploys on its own, how a change is rolled back.
 
 **2. Prepare the person's machine.** Fill in these files and put them into the agent's user-level configuration (for Claude Code, `~/.claude/agents/` and `~/.claude/`):
 
 - [templates/agents/morning-review.md](templates/agents/morning-review.md), the headless run before the working day, with [templates/decision-document.html](templates/decision-document.html) copied to the decision log folder as `skeleton.html`;
-- [templates/agents/morning-review.settings.json](templates/agents/morning-review.settings.json), its read-only permissions. The run uses `dontAsk`, so the allow list is the real boundary: list every read tool by its real name. The deny list is a second layer and names the posting tools of every connector, since one product can have several. An absolute path in a Claude Code rule starts with `//`; on Windows the drive is written as `//d/Users/...`. Write access is granted with `Edit(...)` rules, which cover every file-editing tool. Test the file with one headless call that writes a file and runs one allowed command before registering the task;
-- [templates/agents/briefing.md](templates/agents/briefing.md), the interactive run after the document is saved, which posts the decisions.
+- [templates/agents/morning-review.settings.json](templates/agents/morning-review.settings.json), its read-only permissions. The run uses `dontAsk`, so the allow list is the real boundary: list every read tool by its real name. The deny list is a second layer and names the posting tools of every connector, since one product can have several. An absolute path in a Claude Code rule starts with `//`; on Windows the drive is written as `//d/Users/...`. Write access is granted with `Edit(...)` rules, which cover every file-editing tool. The run only reads and writes the decision log: it has no rules for builds, tests, package installs or worktrees, because it reads text from other people while nobody watches ([chapter 3](guide/03-morning-review.md)). Test the file with one headless call that writes a file and runs one allowed command before registering the task;
+- [templates/agents/briefing.md](templates/agents/briefing.md), the interactive run after the document is saved, which posts the decisions and applies accepted fixes. It runs with the person's normal permission settings, not with the morning review's.
 
 The MCP servers for the tracker, wiki, agent board and chat must be configured at user scope, because the scheduled run starts in the home folder, and `claude mcp list` run headless must show them connected. Personal preferences go to `<decision log folder>/preferences.md`, which both the morning review and the briefing read.
 
-When a source such as a code host or a tracker is behind an access proxy such as Cloudflare Access, or is reachable only from a server, the adopting agent writes a small read-only wrapper script instead of allowing `ssh` or `curl` directly. The script sends `GET` requests only and keeps the token with read scopes on `<server>`. It checks the API path against a character whitelist before passing it to `ssh`, and `morning-review.settings.json` allows only that script (for example `Bash(~/bin/source-get.sh:*)`):
+When a source such as a code host or a tracker is behind an access proxy such as Cloudflare Access, or is reachable only from a server, the adopting agent writes a small read-only wrapper script instead of allowing `ssh` or `curl` directly. The script sends `GET` requests only and keeps the token with read scopes on `<server>`. It checks the API path against a character whitelist without `%`, so that an encoded `..` cannot pass, before passing it to `ssh`, and `morning-review.settings.json` allows only that script (for example `Bash(~/bin/source-get.sh:*)`):
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 path="${1:?}"
-re='^/api/v1/[A-Za-z0-9._/?&=%-]+$'
+re='^/api/v1/[A-Za-z0-9._/?&=-]+$'
 [[ "$path" =~ $re && "$path" != *..* ]] || exit 1
 ssh <server> "curl -fsSg --request GET -H \"Authorization: Bearer \$(cat \"\$HOME/.config/read-token\")\" 'http://127.0.0.1:<port>${path}'"
 ```
 
-Where the agent may not write to its own configuration folder, it writes the files to a staging folder whose path does not contain `.claude`, and gives the human the copy commands. Prepare the scheduler entry from [templates/scheduler/](templates/scheduler/): `register-morning-review.ps1` for Windows, `morning-review.crontab` for Linux and macOS. Create the decision log folder.
+Where the agent may not write to its own configuration folder, it writes the files to a staging folder whose path does not contain `.claude`, and gives the human the copy commands. Prepare the scheduler entry from [templates/scheduler/](templates/scheduler/): `register-morning-review.ps1` for Windows, `morning-review.service` with `morning-review.timer` for Linux, `morning-review.crontab` for macOS. Create the decision log folder.
 
 **3. Set up the project's wiki workspace.** Create the pages `plans/index` and `decisions/index` (a wiki folder exists through its pages), and the pages `project-rules`, `test-suite` and `deployment` from [templates/project-rules.md](templates/project-rules.md), [templates/test-suite.md](templates/test-suite.md) and [templates/deployment.md](templates/deployment.md), filled in with the answers from step 1. The `test-suite` page records the tool licence rule from step 1. End states, roadmaps and decision records are written later from [templates/end-state.md](templates/end-state.md), [templates/roadmap.md](templates/roadmap.md) and [templates/decision-record.md](templates/decision-record.md).
 
@@ -102,29 +102,30 @@ Where the agent may not write to its own configuration folder, it writes the fil
 - [templates/AGENTS.md](templates/AGENTS.md) as `AGENTS.md` in the root, filled in; for Claude Code also a `CLAUDE.md` whose only line is `@AGENTS.md`;
 - [templates/pull-request.md](templates/pull-request.md) where the code host reads pull request templates, for example `.github/pull_request_template.md`;
 - the acceptance test folder with the Gherkin runner for the stack ([chapter 6](guide/06-testing.md)) and one passing example scenario;
+- the test agent's public key in an allowed signers file and a CI job from [templates/ci/acceptance-signatures.sh](templates/ci/acceptance-signatures.sh) that rejects unsigned changes to the acceptance tests;
 - a CI job that runs every mandatory kind of test on pull requests, with mutation tests on the changed source files only ([templates/ci/mutants-pr.sh](templates/ci/mutants-pr.sh) for Rust, [templates/ci/stryker-pr.sh](templates/ci/stryker-pr.sh) for .NET and TypeScript);
-- a CI job that checks the size budgets and runs the formatters in check mode ([chapter 10](guide/10-code-structure.md)), with the baseline file when existing code is over the budgets;
+- a CI job that checks the size budgets ([templates/ci/code-budgets.py](templates/ci/code-budgets.py) for file length, the language's linters for the rest) and runs the formatters in check mode ([chapter 10](guide/10-code-structure.md)), with the baseline file when existing code is over the budgets;
 - a script in the project's task runner for every tool (`npm run test:acceptance`, `npm run mutation`), so that agents never start tools through `npx`, which the permission settings put behind a question.
 
 **5. Prepare the agent definitions and permissions.** Fill in the files from [templates/agents/](templates/agents/) other than the three in step 2:
 
 - `test-agent.md` with `test-agent.settings.json`. The test agent runs in its own session (`claude --agent test-agent --settings .claude/test-agent.settings.json`), started by the human or by the agent board for a task there, never as a subagent of the implementing agent. Tasks for the test agent are opened on the agent board or in the tracker as issues with their end state ([chapter 8](guide/08-autonomy-limits.md)); agents do not send tasks as direct messages to another agent's session. Its settings deny reading the source folders;
 - `review.md`, which runs as the main agent of the reviewer's session (`claude --agent review`), because a subagent cannot start other subagents;
-- the subagents that `review.md` starts: `reviewer-bugs.md`, `reviewer-security.md`, `reviewer-end-state.md`, `reviewer-architecture.md` and `verifier.md`. Replace the placeholder in their `tools:` lines with the read tools of the wiki.
+- the subagents that `review.md` starts: `reviewer-bugs.md`, `reviewer-security.md`, `reviewer-end-state.md`, `reviewer-architecture.md` and `verifier.md`. Replace the placeholders in the `tools:` lines of these files and of `review.md` with the real tool names of the wiki, the tracker and the chat.
 
 Fill in [templates/claude-settings.json](templates/claude-settings.json) as the project's permission settings for the four limits of autonomy ([chapter 8](guide/08-autonomy-limits.md)). Agents other than Claude Code use the same text in their own formats.
 
-These files widen or narrow what agents may do, which makes them a security change. Write them to a staging folder in the branch, for example `agent-config/`, with a short script that copies them into place (`.claude/agents/`, `.claude/settings.json`). Many agents cannot write to their own configuration folder at all.
+These files widen or narrow what agents may do, which makes them a security change. Many agents cannot write to their own configuration folder, so the agent writes them to a staging folder in the branch, for example `agent-config/`, with a short script that copies them into place (`.claude/agents/`, `.claude/settings.json`). The human runs the script on the branch and commits the result, so that `.claude/` is in the repository and every clone gets the same permissions.
 
 Permission rules match tools, not audiences: a rule cannot tell a post in an internal channel from one in a chat with a client when the same tool does both. That distinction stays with the instructions and the internal-spaces rule, unless client spaces are reached through a separate connector that a rule can name.
 
-**6. Open a pull request** with everything from steps 4 and 5, after the human confirms; on a private repository its CI run costs money. It is the first use of the pull request template and the CI job. Sections of the template that do not apply to adoption (tracker issue, end state, roadmap) say "n/a" and link the report from step 7. The human reviews it, runs the install script, and merges.
+**6. Open a pull request** with everything from steps 4 and 5, after the human confirms; on a private repository its CI run costs money. It is the first use of the pull request template and the CI job. Sections of the template that do not apply to adoption (tracker issue, end state, roadmap) say "n/a" and link the report from step 7. The human reviews it, runs the install script, commits `.claude/` to the branch, and merges.
 
 **7. Report.** List every file, page, scheduled task and setting prepared, with paths and links; every action that waits for the human; and every step that was skipped and why. Name the credentials the agent can reach, never their values: variables in the process environment, tokens in the agent's settings files, `.npmrc`, `gh auth status` and keys loaded in an SSH agent. Ask the human whether each one should be there, and point out API keys of AI services that the company does not allow for client data.
 
 **Ask first.** Adoption itself follows the limits of autonomy. These wait for the human's confirmation: creating boards, workspaces or channels in shared systems (pages in an existing workspace need none); registering the scheduled task; installing the agent definitions and permission settings; opening the adoption pull request; protecting the `main` branch, after that pull request is merged; adding CI secrets; anything that costs money, including CI minutes on a private repository.
 
-A second project on the same machine repeats steps 1 and 3 to 7 only. The evaluation set for the review agents is not part of the setup yet; [chapter 9](guide/09-after-merge.md) lists it as an open point.
+A second project on the same machine repeats steps 1 and 3 to 7, and in step 2 only adds the project's boards, workspaces, repositories and clones to the existing `morning-review.md` and `morning-review.settings.json`. The evaluation set for the review agents is not part of the setup yet; [chapter 9](guide/09-after-merge.md) lists it as an open point.
 
 ## License
 

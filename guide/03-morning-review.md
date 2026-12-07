@@ -31,14 +31,17 @@ At this point the agent does not start any work.
 
 ## Fixes for review comments
 
-When someone has commented on one of the person's pull requests, the agent prepares the fixes during the morning review:
+When someone has commented on one of the person's pull requests, the agent proposes the fixes during the morning review:
 
 - It reads the comments together with the end state, the roadmap and earlier conversations with its human.
-- It creates a separate worktree or branch and changes the code there.
-- It runs the tests and the build.
-- In the decision document it shows the diff, the test and build results, and which comment each change answers.
+- It writes the proposed change as a diff into the decision document, with the comment each change answers.
+- It does not create a worktree, build or run anything.
 
-The agent does not push to the pull request's branch. The human looks at the proposal during the briefing and applies the changes in the afternoon, as part of the next roadmap version (see [Focus mode](05-focus-mode.md)).
+The review runs unattended after reading text written by other people, and a comment can carry instructions meant for the agent. A build or a test runs code: a build script, a test, a dependency. Any of them could carry out such an instruction with the person's full rights, including SSH keys and tokens, because permission rules only bind the agent's own tools and not the processes it starts. The unattended run therefore stays read-only, and code runs only in a session the person watches.
+
+The agent reads comments only from authors the code host marks as members or collaborators of the repository (on GitHub, `author_association` of `OWNER`, `MEMBER` or `COLLABORATOR`). A comment from anyone else appears in the document as a matter with a short neutral summary, and the agent proposes no change for it.
+
+During the briefing the human looks at the diff. When they accept it, the briefing agent applies it in a worktree and runs the tests and the build in the person's interactive session. A small fix goes to the pull request's branch after that. A larger one goes into the next roadmap version in the afternoon (see [Focus mode](05-focus-mode.md)).
 
 ## Decisions back to the team
 

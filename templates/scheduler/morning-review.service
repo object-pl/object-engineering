@@ -1,0 +1,13 @@
+# Morning review on Linux, as a systemd user service started by morning-review.timer.
+# Install both files in ~/.config/systemd/user/, then:
+#   systemctl --user daemon-reload && systemctl --user enable --now morning-review.timer
+# ANTHROPIC_API_KEY is removed so that the run uses the person's plan.
+# Point the log at the real documents folder if it is not ~/Documents.
+[Unit]
+Description=Morning review
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h
+UnsetEnvironment=ANTHROPIC_API_KEY
+ExecStart=/bin/sh -c 'claude -p "Run the morning review." --agent morning-review --settings "$HOME/.claude/morning-review.settings.json" --permission-mode dontAsk >> "$HOME/Documents/decision-log/morning-review.log" 2>&1'

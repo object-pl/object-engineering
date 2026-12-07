@@ -6,7 +6,7 @@ Four size budgets set the shape of the code. They are checked by a script in CI,
 
 | Budget | Limit | Checked for |
 |---|---|---|
-| File length | target 150 lines, at most 300 | every source file |
+| File length | target 150 lines, at most 300 | every source file, without test code |
 | Top-level types per file | one, and the file is named after it | languages with types and namespaces (C#, TypeScript classes and components) |
 | Namespace depth | at most 4 segments, and the namespace follows the folder | languages with namespaces |
 | Name collisions | no namespace segment carries the name of a type | languages with namespaces |
@@ -15,11 +15,11 @@ A reviewer reads a 300-line file in one pass. Without a budget an agent adds to 
 
 A namespace that shares a name with a type, such as `Orders.Order` next to a class `Orders`, makes every reference ambiguous. The fix is a namespace named for the operations it holds.
 
-Each project writes down how the budgets map to its languages on the `test-suite` page. Rust has modules instead of namespaces: one public type with its `impl` blocks per file is the usual equivalent, and the line budget counts the `#[cfg(test)]` module in the same file. Generated code, migrations and test data are outside the check.
+Each project writes down how the budgets map to its languages on the `test-suite` page. Rust has modules instead of namespaces: one public type with its `impl` blocks per file is the usual equivalent. Test code is outside the budgets: test files and folders, and in Rust the `#[cfg(test)]` module at the end of a source file, whose lines the check does not count. Generated code, migrations and test data are outside the check as well.
 
 ## Existing code
 
-A project that adopts the budgets late has files over the limits. The check records them once in a baseline file in the repository (`tools/ci/audit-baseline.json`, for example), with the size each one has today. From then on an entry may shrink or disappear and never grow, and a new file outside the budgets fails the check. When a file in the baseline gets smaller, the check fails until the baseline is lowered in the same pull request.
+A project that adopts the budgets late has files over the limits. The check records them once in a baseline file in the repository, with the size each one has today. [templates/ci/code-budgets.py](../templates/ci/code-budgets.py) does this for the file length budget; the other three budgets are left to the language's linters, which the script's header names for C# and TypeScript. From then on an entry may shrink or disappear and never grow, and a new file outside the budgets fails the check. When a file in the baseline gets smaller, the check fails until the baseline is lowered in the same pull request.
 
 ## Formatting
 

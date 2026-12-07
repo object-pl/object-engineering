@@ -11,6 +11,7 @@ The author's agent writes a short guide for the reviewer in the pull request des
 - which files can be skipped, for example generated code or snapshot files;
 - links to the tracker issue and to the wiki pages with the end state and the roadmap with its reports;
 - a commit map: the commits with their roadmap task IDs, for reading the pull request task by task;
+- the exceptions to rules the agent took, each with the rule, the place and the reason (see [Project rules](02-project-setup.md#project-rules));
 - the design decisions the agent took alone, with a link to the "Agent decisions" section of the roadmap.
 
 A template is in [templates/pull-request.md](../templates/pull-request.md).
@@ -35,9 +36,9 @@ The reviewer's agent runs a set of narrow review agents, each in its own context
 - conformance with the end state on the wiki,
 - architecture.
 
-Every finding must name a file, a line and a concrete failure scenario: which input leads to which wrong result.
+Every finding must name a file, a line and a concrete failure scenario: which input leads to which wrong result. A finding about a requirement of the end state that the code does not implement names the requirement instead of a line.
 
-A **verifier** checks each finding before the reviewer sees it. The verifier is a separate agent instance with a fresh context. It gets the finding and the code, not the reasoning of the reviewer that produced the finding, and tries to confirm or refute the finding in the code. Findings without a failure scenario and findings the verifier refutes are dropped. The rest are tagged:
+Duplicate findings are merged first. A **verifier** then checks each finding tagged Important before the reviewer sees it. The verifier is a separate agent instance with a fresh context. It gets the finding, the code, the target branch and the wiki pages the finding refers to, not the reasoning of the reviewer that produced the finding, and tries to confirm or refute the finding. Findings without a failure scenario and findings the verifier refutes are dropped. Nit and Pre-existing findings reach the reviewer unverified. The tags:
 
 | Tag | Meaning |
 |---|---|
@@ -57,13 +58,13 @@ The method assumes a working day from 9:00 to 17:00.
 
 1. The next morning, before the author arrives, the author's agent finds the comments during the [morning review](03-morning-review.md).
 2. It weighs them against the end state, the roadmap and earlier conversations with the author.
-3. It prepares the changes on a separate worktree or branch, runs the tests and puts the proposal into the decision document.
-4. The author looks at the proposal during the briefing.
-5. In the afternoon the comments and the agreed answers become part of the next roadmap version and go through the normal cycle of [focus mode](05-focus-mode.md).
+3. It writes the proposed changes as a diff into the decision document, without building or running anything.
+4. The author looks at the proposal during the briefing. An accepted small fix is applied, tested and pushed in the briefing session.
+5. Larger changes become part of the next roadmap version in the afternoon and go through the normal cycle of [focus mode](05-focus-mode.md).
 
 ## Rounds and the end of review
 
-The number of review rounds has no fixed limit. Each round is run by a person together with their agent, and agent-to-agent review loops do not occur. Each round also takes at least a day, because fixes go through the author's afternoon. The reviewer ends the review: no remarks means approval.
+The number of review rounds has no fixed limit. Each round is run by a person together with their agent, and agent-to-agent review loops do not occur. A round with larger fixes takes a day, because they go through the author's afternoon; small fixes go back the same morning. The reviewer ends the review: no remarks means approval.
 
 A pull request that needs many rounds points to an end state that was not clear enough, and the end state is the place to fix it.
 

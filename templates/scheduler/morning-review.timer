@@ -1,0 +1,13 @@
+# Starts morning-review.service on working days at 8:00. Persistent=true runs a missed
+# start once the machine is on again and the person is logged in, after a shutdown or
+# a suspend. A second start on the same day does nothing: the morning review stops
+# when today's decision document already exists.
+[Unit]
+Description=Morning review on working days
+
+[Timer]
+OnCalendar=Mon..Fri 08:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

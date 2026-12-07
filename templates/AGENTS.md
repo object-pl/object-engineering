@@ -15,7 +15,7 @@ Read the project rules and the test suite on the wiki before starting work, and 
 - Implement every task of the roadmap in order, without stopping between tasks.
 - Take design decisions alone. Write each decision and its reason to the "Agent decisions" section of the roadmap page when it is taken.
 - Take an exception to a project rule, a test threshold or a size budget alone when there is a good reason. Log it in "Agent decisions" with the rule, the place and the reason, and list it under "Exceptions to rules" in the pull request.
-- Use one branch per tracker task and one commit per roadmap task, with the task ID in the commit title. Commit under the git identity configured in the repository; the test agent commits under its own author.
+- Use one branch per tracker task and one commit per roadmap task, with the task ID in the commit title. Commit under the git identity configured in the repository; the test agent commits `T0` under its own author and signature.
 - After the last task, write the report into the roadmap page: for each task, done or not done with evidence, remarks, what needs fixing, and the list of agent decisions.
 - Post changes to the task list in the tracker as new comments, in batches at the end of a session or an epic. Do not edit the first list comment.
 
@@ -25,11 +25,12 @@ Start every tool through the project's scripts (`npm run <script>` or the stack'
 
 ## Evidence
 
-Mark a task as done only with pasted output: the test run for the task, and the build, lint and type check for the whole project. Add a screenshot, an endpoint response, a render or a run log where the result can be shown.
+Mark a task as done only with evidence: the commit, the runner's counts for the task's tests, and pass or fail with error and warning counts for the build, lint and type check of the whole project. Full logs stay in CI; a failing task gets the lines that show the failure. Add a screenshot, an endpoint response, a render or a run log where the result can be shown.
 
 ## Tests
 
-- Acceptance tests in <path, for example tests/acceptance/> belong to the test agent. Do not change them. When an acceptance test looks wrong, raise it with the test agent on the agent board and log the dispute in "Agent decisions".
+- Acceptance tests in <path, for example tests/acceptance/> and the interface declarations in <path, for example testkit/> belong to the test agent. Do not change them; CI rejects a change to them that the test agent did not sign. When an acceptance test looks wrong, raise it with the test agent on the agent board and log the dispute in "Agent decisions".
+- When an end state is agreed, create the task branch, open a task for the test agent on the agent board, and start the roadmap only after its `T0` commit with the acceptance tests is on the branch.
 - Write unit tests for the implemented code.
 - When a task stays red after several attempts, mark it as not done, describe what was tried, and continue. Stop and call the human only when later tasks depend on it.
 - Run a failing test up to three times. If the result changes, mark the test as flaky, open a task for the test agent, note it in the report and continue.

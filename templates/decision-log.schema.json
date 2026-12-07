@@ -94,13 +94,14 @@
     },
     "drafts": {
       "type": "array",
-      "description": "Tasks the morning review prepared for other agents; the briefing posts them after the person has seen them",
+      "description": "Tasks the morning review prepared for other agents; the briefing posts only those the person approved in the document",
       "items": {
         "type": "object",
         "required": [
           "board",
           "title",
-          "body"
+          "body",
+          "approved"
         ],
         "properties": {
           "board": {
@@ -111,6 +112,10 @@
           },
           "body": {
             "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Set by the person in the document; false when not ticked"
           }
         }
       }

@@ -1,10 +1,8 @@
-# Morning review on Linux or macOS. Install with `crontab -e` and adjust the hour.
-# The first line runs at the chosen hour; the second runs after a reboot, for
-# days when the machine was off. A second start on the same day does nothing:
-# the morning review stops when today's decision document already exists.
+# Morning review on macOS or on Linux without systemd. Install with `crontab -e` and
+# adjust the hour. cron does not catch up a start missed while the machine was off or
+# asleep; on Linux, morning-review.service with morning-review.timer does.
 # cron has a short PATH; give the full path of the claude binary if needed.
 # ANTHROPIC_API_KEY is removed so that the run uses the person's plan.
 # Point the log at the real documents folder if it is not ~/Documents.
 
 0 8 * * 1-5  cd "$HOME" && env -u ANTHROPIC_API_KEY claude -p "Run the morning review." --agent morning-review --settings "$HOME/.claude/morning-review.settings.json" --permission-mode dontAsk >> "$HOME/Documents/decision-log/morning-review.log" 2>&1
-@reboot      sleep 120 && cd "$HOME" && env -u ANTHROPIC_API_KEY claude -p "Run the morning review." --agent morning-review --settings "$HOME/.claude/morning-review.settings.json" --permission-mode dontAsk >> "$HOME/Documents/decision-log/morning-review.log" 2>&1

@@ -15,13 +15,19 @@
       "Read(./testkit/**)",
       "Read(./docs/**)",
       "Bash(npm run test:acceptance)",
+      "Bash(git fetch:*)",
+      "Bash(git switch:*)",
+      "Bash(git pull --ff-only:*)",
+      "Bash(git worktree add:*)",
+      "Bash(git push origin HEAD)",
       "Bash(git add tests/acceptance:*)",
-      "Bash(git commit --author=\"Test Agent <test-agent@example.com>\":*)",
+      "Bash(git -c gpg.format=ssh -c user.signingkey=<signing key> commit -S --author=\"Test Agent <test-agent@example.com>\":*)",
       "mcp__<wiki server>__<read tools>",
       "mcp__<agent board server>__<read and comment tools>"
     ],
     "ask": [
-      "Bash(git push:*)"
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
     ]
   }
 }

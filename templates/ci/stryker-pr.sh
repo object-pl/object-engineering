@@ -23,7 +23,7 @@
 # Each stack uses the flag supported by the Stryker documentation:
 # - .NET runs `dotnet stryker --since:<base>`, which diffs against the git ref
 #   and marks mutants outside the changed code as Ignored in the JSON report.
-# - TypeScript runs `npx stryker run --mutate` with the comma-separated list of
+# - TypeScript runs `stryker run --mutate` from node_modules/.bin with the comma-separated list of
 #   changed source files. `--incremental` is avoided here because it compares
 #   against a saved baseline file (reports/stryker-incremental.json) and mutates
 #   the whole repository on a clean CI runner that has no baseline.
@@ -59,7 +59,9 @@ if [ "$stack" = "dotnet" ]; then
     exit 0
   fi
   rm -rf StrykerOutput
-  dotnet stryker --since:"$base" --reporter json --reporter cleartext --output StrykerOutput || true
+  # Stryker exits non-zero when it fails to run; no break threshold is configured, so a
+  # low score alone does not fail it. The threshold below decides the score.
+  dotnet stryker --since:"$base" --reporter json --reporter cleartext --output StrykerOutput
   report_glob="StrykerOutput/**/mutation-report.json"
 elif [ "$stack" = "ts" ]; then
   changed="$(git diff --name-only --diff-filter=ACMR "$base"...HEAD -- \
@@ -73,10 +75,12 @@ elif [ "$stack" = "ts" ]; then
     echo "No changed TypeScript source files; mutation tests skipped."
     exit 0
   fi
-  mutate_list="$(printf '%s\n' "$changed" | paste -sd, -)"
+  mutate_list="$(printf '%s\n' "$changed" | tr '\n' ',')"
+  mutate_list="${mutate_list%,}"
   # The json reporter writes reports/mutation/mutation.json by default.
   rm -f reports/mutation/mutation.json
-  npx stryker run --mutate "$mutate_list" --reporters json,clear-text || true
+  # The project's own Stryker binary, installed by npm ci, without npx.
+  ./node_modules/.bin/stryker run --mutate "$mutate_list" --reporters json,clear-text
   report_glob="reports/mutation/mutation.json"
 else
   echo "Unknown STRYKER_STACK '$stack'; expected dotnet or ts." >&2
@@ -89,6 +93,7 @@ import glob, json, sys
 threshold = float(sys.argv[1])
 matches = sorted(glob.glob(sys.argv[2], recursive=True))
 if not matches:
+    # Stryker ran without an error, so the missing report means nothing was mutated.
     print("No mutants in the changed code.")
     sys.exit(0)
 report_path = matches[-1]

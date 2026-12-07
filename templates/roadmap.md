@@ -24,12 +24,18 @@ Tracker issue: <link>
 |---|---|---|
 | T2 | <what was decided> | <why> |
 
+Exceptions to rules go in the same section, one per row:
+
+| Task | Rule | Where | Reason |
+|---|---|---|---|
+| T3 | <project rule ID, threshold or budget> | <file or module> | <why the rule does not fit here> |
+
 ### Report (v1)
 
 | ID | Status | Evidence | Remarks | To fix |
 |---|---|---|---|---|
-| T1 | done | <test output, build output, artefact> | | |
-| T2 | not done | <failing output> | <what was tried> | <what remains> |
+| T1 | done | <commit; 12 run, 12 passed; build, lint, types: pass, 0 warnings; artefact> | | |
+| T2 | not done | <commit; the log lines that show the failure> | <what was tried> | <what remains> |
 
 ## v2
 

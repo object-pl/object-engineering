@@ -27,13 +27,29 @@ if [ ! -s mutants-pr.diff ]; then
   echo "No changed Rust source files; mutation tests skipped."
   exit 0
 fi
-cargo mutants --in-diff mutants-pr.diff --no-shuffle || true
+# Results of an earlier run must not count for this one.
+rm -rf mutants.out mutants.out.old
+# cargo-mutants exits 0 when every mutant is caught, 2 when some are missed and 3 on
+# timeouts; the threshold below decides those cases. Any other code (1: usage error,
+# 4: the tests fail even without a mutation) means the tool did not measure anything.
+set +e
+cargo mutants --in-diff mutants-pr.diff --no-shuffle 2>&1 | tee mutants-pr.log
+rc=${PIPESTATUS[0]}
+set -e
+case "$rc" in
+  0|2|3) ;;
+  *) echo "cargo-mutants failed with exit code $rc; see mutants-pr.log." >&2; exit 1 ;;
+esac
 python3 - "$threshold" <<'PY'
 import json, os, sys
 threshold = float(sys.argv[1])
 if not os.path.exists("mutants.out/outcomes.json"):
-    print("No mutants in the changed code.")
-    sys.exit(0)
+    # A diff that touches only test code gives cargo-mutants nothing to mutate.
+    if "No mutants to filter" in open("mutants-pr.log", encoding="utf-8", errors="replace").read():
+        print("No mutants in the changed code.")
+        sys.exit(0)
+    print("cargo-mutants wrote no outcomes.json; see mutants-pr.log.", file=sys.stderr)
+    sys.exit(1)
 with open("mutants.out/outcomes.json", encoding="utf-8") as f:
     outcomes = json.load(f)
 caught = outcomes.get("caught", 0)

@@ -29,8 +29,7 @@ The tracker issue gets a link to the page and no copy of its content. A template
 When human and agent agree that the end state is consistent, the agent writes the roadmap: epics and tasks, each with an ID.
 
 - The full roadmap is a page on the project wiki.
-- The tracker issue gets one comment with the bare list of epics and tasks, without descriptions, for tracking.
-- Later changes to the list go in new comments, in batches at the end of a work session or of an epic: "closed: T3, T4; added: T9". The first comment stays unedited, and the tracker keeps the history.
+- The tracker issue gets a link to the roadmap page, and a short summary when the pull request opens. The list of tasks and its changes live on the wiki page only.
 
 A template is in [templates/roadmap.md](../templates/roadmap.md).
 
@@ -50,6 +49,7 @@ The agent takes design decisions on its own instead of stopping to ask. It write
 ### Branch and commits
 
 - One branch per tracker task.
+- The first commit is `T0`, the acceptance tests from the test agent (see [Testing](06-testing.md)). The roadmap starts after it.
 - One commit per roadmap task, with the task ID in the commit title, for example `T4: add project listing endpoint`.
 
 A reviewer can then read the pull request task by task.

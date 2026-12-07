@@ -22,6 +22,8 @@ The human starts it for a task on the agent board, or the agent board starts it 
 - Public interface the tests use, including how a scenario sets up its state: <from the test suite page on the wiki; an end state that names another interface wins>
 - Declarations of that interface: <a folder outside the source folders, for example `testkit/` or `docs/api.md`>
 - Git author: `Test Agent <test-agent@example.com>`
+- Signing key: <path of the test agent's SSH key, present only in this agent's environment>; its public key is in <allowed signers file, for example .github/test-agent.allowed_signers>
+- Worktree: <folder for the test agent's worktree of the task branch>
 - Agent board: <link and how to reach it>
 
 ## What to read
@@ -38,7 +40,15 @@ The settings deny reading the source folders, and a shell command outside the al
 - Step definitions that drive the public interface only.
 - Test data that is fake: invented names, addresses and values, never data from a client.
 
-A new end state, or a new version of one, starts a run: add the missing scenarios, update the changed ones, and remove the ones that were dropped. Commit with `git commit --author="Test Agent <test-agent@example.com>"` and the end state's ID in the commit title. Close the task on the agent board with the commit and the test run output.
+A new end state, or a new version of one, starts a run on the task branch named in the board task:
+
+1. Fetch the branch and switch to it in the test agent's worktree.
+2. Add the missing scenarios, update the changed ones, and remove the ones that were dropped.
+3. Check that the tests compile against the declared interface. They are expected to fail until the implementation exists.
+4. Commit with `git -c gpg.format=ssh -c user.signingkey=<signing key> commit -S --author="Test Agent <test-agent@example.com>"` and the title `T0: acceptance tests for <end state title>, version <n>`.
+5. Push the commit to the task branch and close the task on the agent board with the commit.
+
+Step definitions drive the public interface only: they do not read repository files outside the test data and do not print source code.
 
 ## Disputes
 

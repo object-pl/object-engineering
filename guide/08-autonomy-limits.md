@@ -20,7 +20,7 @@ The limits are enforced in two layers.
 
 An instruction can be misread by an agent. A missing permission cannot be worked around, which is why permissions come first.
 
-Permission rules in coding agents match command prefixes and tool names. They catch the common forms of an action and miss others: a rule for `git push --force` does not match `git push origin +main`. The controls that hold are on the other side: branch protection on the code host, credentials the agent does not have, and accounts without the right to create paid services. The rules in the agent's settings are a second layer that turns the common cases into a question.
+Permission rules in coding agents match command prefixes and tool names. They catch the common forms of an action and miss others: a rule for `git push --force` does not match `git push origin +main`. The controls that hold are on the other side: branch protection on the code host, credentials the agent does not have, and accounts without the right to create paid services. The rules in the agent's settings are a second layer: for the common cases the agent asks first. They bind the agent's own tools only. A test, a build or a package script that the agent starts runs as the user, with the user's files and network. A secret the agent must not reach does not belong in the account it works under. Where that cannot be arranged, the agent works in a container or a separate account without those secrets.
 
 ## Agents talking to agents
 

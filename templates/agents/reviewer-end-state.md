@@ -14,7 +14,9 @@ Compare the pull request with its end state page on the project wiki. The review
 - Every requirement and limit in the end state that is not a scenario (performance limits, supported formats, error messages, permissions) is met in the code.
 - The pull request does not build things the end state does not ask for. Extra scope is a finding with the tag Nit, unless it changes behaviour a user relies on.
 - The agent decisions listed in the roadmap do not contradict the end state. A decision that does is a finding, with the decision quoted.
-- The acceptance tests were committed by the test agent's git author, not by the implementing agent. The author name catches mistakes and proves nothing, so a mismatch is a finding and a match is no evidence.
+- The CI job that checks the test agent's signatures passed. A commit that changes the acceptance tests or `testkit/` without the signature is a finding.
+- The step definitions drive the public interface only: no reading of repository files outside the test data, no printing of source code. A step that does either is a finding.
+- The implementation of the setup interface creates the state each scenario describes and nothing more. A helper that sets a result directly, so that a scenario passes without the behaviour it describes, is a finding.
 
 ## Output
 
@@ -42,4 +44,4 @@ Return the findings as a JSON array. The verifier answers each finding by its `i
 - `scenario` names a concrete input or state, what the code does with it and what it should do.
 - `tag`: Important is a bug this pull request introduces, Nit a minor issue, Pre-existing a bug that was there before.
 
-A finding without a file, a line or a scenario is dropped before verification.
+A finding about a scenario or requirement that the pull request does not implement at all has no place in the code: set `file` to the end state page, `line` to the line of the requirement on that page, and describe in the scenario what a user would try and not find. Any other finding without a file, a line or a scenario is dropped before verification.

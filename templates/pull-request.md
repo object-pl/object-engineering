@@ -20,6 +20,7 @@
 
 | Commit | Roadmap task |
 |---|---|
+| `<sha>` | T0 acceptance tests (test agent) |
 | `<sha>` | T1 <title> |
 
 ## Exceptions to rules

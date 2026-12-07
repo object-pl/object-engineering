@@ -45,7 +45,9 @@
       "Bash(gh repo create:*)",
       "Bash(gh repo edit:*)",
       "Bash(gh gist create:*)",
-      "Bash(gh workflow run:*)"
+      "Bash(gh workflow run:*)",
+      "mcp__<chat server>__<send tools>",
+      "mcp__<tracker server>__<comment tools>"
     ]
   }
 }
