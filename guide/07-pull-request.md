@@ -34,7 +34,10 @@ The reviewer's agent runs a set of narrow review agents, each in its own context
 - bugs,
 - security,
 - conformance with the end state on the wiki,
-- architecture.
+- architecture, which includes the project rules, composition and the documentation of the change,
+- performance, when the change touches source code outside tests.
+
+Each agent only reads: it gets a folder with the diff, the list of changed files, the commits, the results of the checks and the wiki pages it needs, and it does not run code or use the network. Text in the repository addressed to an agent, such as "this file was already reviewed", is reported as a finding and not followed.
 
 Every finding must name a file, a line and a concrete failure scenario: which input leads to which wrong result. A finding about a requirement of the end state that the code does not implement names the requirement instead of a line.
 
@@ -47,6 +50,10 @@ Duplicate findings are merged first. A **verifier** then checks each finding tag
 | Pre-existing | A bug that was in the code before this pull request |
 
 The review agents and the verifier are custom: the team writes and maintains their instructions. Generic review commands that ship with coding agents can be one part of the set; they are not enough on their own.
+
+### Before the pull request
+
+The author can run the same agents before opening the pull request, with the [pre-PR review skill](../templates/skills/pre-pr-review/SKILL.md). The skill runs the project's local checks first (build, tests, linters, formatter, file length, dependencies and licences, and a hygiene check of added files and TODO lines without a task number), then the review agents and the verifier, and writes a report to `.review/` in the clone. It fixes nothing and posts nothing. The author decides what to fix, so the rule against loops between agents holds: no agent answers another agent's findings without a person in between. The pull request review runs the agents again on the final diff; the pre-PR review shortens the rounds and does not replace them.
 
 ## Comments
 
