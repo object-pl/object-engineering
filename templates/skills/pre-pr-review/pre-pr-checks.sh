@@ -21,7 +21,11 @@ report="$out/checks.txt"
 # On Windows "python3" is often only the Store alias, so take the first interpreter that runs.
 PY=$(for p in python3 python py; do "$p" -c "" 2>/dev/null && { echo "$p"; break; }; done)
 
-# name|command. The examples are for a Rust workspace.
+# name|command. The examples are for a Rust workspace. Pass -D warnings to clippy rather
+# than through RUSTFLAGS, which rebuilds the whole shared target folder.
+# A check that runs in a container (a security scanner, for example) needs the git
+# folder too: in a linked worktree .git is a file pointing outside the checkout, so mount
+# "$(git rev-parse --git-common-dir)" as well, with :z where SELinux is on.
 CHECKS=(
   "build|cargo build --workspace --all-targets"
   "tests|cargo test --workspace"

@@ -14,7 +14,7 @@ Compare the change with its end state page on the project wiki. The caller gives
 - Every requirement and limit in the end state that is not a scenario (performance limits, supported formats, error messages, permissions) is met in the code.
 - The change does not build things the end state does not ask for. Extra scope is a finding with the tag Nit, unless it changes behaviour a user relies on.
 - The agent decisions listed in the roadmap do not contradict the end state. A decision that does is a finding, with the decision quoted.
-- The check of the test agent's signatures passed in `checks.txt`. A commit in `commits.txt` that changes the acceptance tests or `testkit/` and is not the test agent's is a finding with `kind: "commit"`.
+- The check of the test agent's signatures passed in `checks.txt`. When the project has no such check yet, `checks.txt` does not list it: say so in `notes` and judge from `commits.txt` alone, where `%G?` shows `G` for a good signature. A commit in `commits.txt` that changes the acceptance tests or `testkit/` and is not the test agent's is a finding with `kind: "commit"`.
 - The step definitions drive the public interface only: no reading of repository files outside the test data, no printing of source code.
 - The implementation of the setup interface creates the state each scenario describes and nothing more. A helper that sets a result directly, so that a scenario passes without the behaviour it describes, is a finding.
 
