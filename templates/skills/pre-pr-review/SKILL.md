@@ -12,7 +12,7 @@ The developer runs `/pre-pr-review` in their session on the branch. The review a
 ## Steps
 
 1. **Range.** The argument is a target branch (default: the repository's default branch) or a range `base..head`. For a target branch, `git fetch` it and take `base=$(git merge-base origin/<target> HEAD)`. The review covers the working tree against `base`, uncommitted changes included.
-2. **Folder.** Create, inside the repository and nowhere else (not a session scratch folder), `.review/<branch name with / replaced by ->/<date-time>/`. When `.review/` is not ignored by git, add it to `.git/info/exclude`. Write:
+2. **Folder.** Create, inside the repository and nowhere else (not a session scratch folder), `.review/<branch name with / replaced by ->/<date-time>/`. When `.review/` is not ignored by git, add it to the file that `git rev-parse --git-path info/exclude` names (in a linked worktree `.git` is a file, so the path is not always `.git/info/exclude`). Write:
    - `diff.patch`: `git diff <base>`;
    - `files.txt`: `git diff --numstat <base>`;
    - `commits.txt`: `git log --format='%h %G? %an %s' <base>..HEAD`.
@@ -22,6 +22,8 @@ The developer runs `/pre-pr-review` in their session on the branch. The review a
    - `reviewer-bugs`, `reviewer-security`, `reviewer-architecture` always;
    - `reviewer-performance` when the change touches source code outside tests;
    - `reviewer-end-state` when `end-state.md` exists.
+
+   When the reviewer agents are not installed in `.claude/agents/` yet, for example in a trial run before adoption, start general-purpose subagents whose prompt is the text of the agent file followed by the folder path. Their tools are then not restricted, so tell each to only read, and say in the report that the run used this fallback.
 
    When `diff.patch` has more than about 3,000 changed lines, split the changed files into parts along folders or commits, and start the reviewers once per part with a `part.txt` listing that part's files.
 6. **Collect.** Read each reviewer's JSON. Drop findings without a scenario, and `code` findings without a file and a line. Keep at most five Nits per reviewer. Merge duplicates: the same place and the same failure is one finding. Every changed file of `files.txt` that a reviewer it applies to did not list in `covered` is a gap in the report.
@@ -35,7 +37,7 @@ The developer runs `/pre-pr-review` in their session on the branch. The review a
 
    Print a summary in the session: the counts per tag, the failed checks and the Important findings one line each, and the path of `report.md`.
 
-The skill changes no file outside `.review/` and `.git/info/exclude`, does not commit, push or post, and does not start a second round on its own. After the report, the developer fixes what they accept, or asks the session to, and runs the review again when the change was large.
+The skill changes no file outside `.review/` and the exclude file, apart from files that the project's own checks regenerate (for example committed build output that a check rebuilds and compares), does not commit, push or post, and does not start a second round on its own. After the report, the developer fixes what they accept, or asks the session to, and runs the review again when the change was large.
 
 ## Cost
 

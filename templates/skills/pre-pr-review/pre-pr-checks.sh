@@ -45,7 +45,9 @@ done
 
 # Hygiene on what the branch adds, compared with the merge base.
 hygiene=$(
-  git diff -U0 "$base" | grep -E '^\+[^+]' | grep -P "\b(?:TODO|FIXME)\b(?!\((?:$TASK_ID)\))" \
+  # [T]ODO and [F]IXME keep this script from matching its own pattern; the script is also excluded.
+  git diff -U0 "$base" -- . ":(exclude)tools/pre-pr-checks.sh" | grep -E '^\+' | grep -vE '^\+\+\+ (a/|b/|/dev/null)' \
+    | grep -P "\b(?:[T]ODO|[F]IXME)\b(?!\((?:$TASK_ID)\))" \
     | sed 's/^/TODO without a task number: /'
   git diff --name-only --diff-filter=A "$base" | grep -E "$FORBIDDEN" \
     | sed 's/^/file that does not belong in the repository: /'
