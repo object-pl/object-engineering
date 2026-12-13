@@ -1,6 +1,6 @@
 # Agent instructions
 
-Copy this file into the repository root as `AGENTS.md` and replace the values in angle brackets. For Claude Code, add a `CLAUDE.md` whose only line is `@AGENTS.md`, so that both agents read the same text. The rules follow the working method in https://github.com/object-pl/object-engineering.
+Copy this file into the repository root as `AGENTS.md` and replace the values in angle brackets. For Claude Code, add a `CLAUDE.md` whose only line is `@AGENTS.md`, so that both agents read the same text. In a public repository, write every internal link in this file (tracker, wiki, agent board) as a path or an issue key without the address of the host. The rules follow the working method in https://github.com/object-pl/object-engineering.
 
 ## Project
 
