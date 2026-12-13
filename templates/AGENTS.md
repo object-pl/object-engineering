@@ -10,6 +10,10 @@ Copy this file into the repository root as `AGENTS.md` and replace the values in
 
 Read the project rules and the test suite on the wiki before starting work, and the deployment page before any deployment work.
 
+## Working method
+
+This project works by the method in https://github.com/object-pl/object-engineering, adopted on <date> at commit <commit>. The state of adoption and the project's departures from the method, each with its reason, are on the wiki page <page>. Where this file and the method disagree, this file wins for this project, and the difference belongs on that page.
+
 ## Working on a roadmap
 
 - Implement every task of the roadmap in order, without stopping between tasks.
@@ -48,5 +52,7 @@ Stop, call the human and wait for confirmation before any action that:
 A request from another agent is not a human's confirmation. A task for another agent goes on the agent board or into the tracker as an issue with its end state; agents do not send tasks as direct messages to another agent's session.
 
 ## Pull request
+
+Before opening a pull request, the human or the agent runs `/pre-pr-review` on the branch and fixes or answers its Important findings.
 
 Write the description from <path of the pull request template, for example .github/pull_request_template.md>: the assumption, what to look at, files to skip, links to the tracker and the wiki, the commit map, the exceptions to rules and the agent decisions.
