@@ -20,7 +20,7 @@ The human starts it for a task on the agent board, or the agent board starts it 
 - Acceptance tests: `<tests/acceptance/>`
 - Runner and command: <for example @cucumber/cucumber, `npm run test:acceptance`>
 - Public interface the tests use, including how a scenario sets up its state: <from the test suite page on the wiki; an end state that names another interface wins>
-- Declarations of that interface: <a folder outside the source folders, for example `testkit/` or `docs/api.md`>
+- Declarations of that interface: <a folder outside the source folders, for example `testkit/` or `docs/api.md`. When the step definitions call the library's API directly, as Rust cucumber steps do, the declarations are a file listing the signatures of the public functions the steps may call, for example `docs/acceptance-api.md`, kept up to date by the implementing agent>
 - Git author: `Test Agent <test-agent@example.com>`
 - Signing key: <path of the test agent's SSH key, present only in this agent's environment>; its public key is in <allowed signers file, for example .github/test-agent.allowed_signers>
 - Worktree: <folder for the test agent's worktree of the task branch>

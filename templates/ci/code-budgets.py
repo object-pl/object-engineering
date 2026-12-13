@@ -7,7 +7,8 @@ in CI and before a push:
     python3 scripts/code-budgets.py            # check
     python3 scripts/code-budgets.py --ratchet  # write the baseline from today's code
 
-The script counts the lines of every tracked source file without test code: files in
+The script counts the lines of every tracked source file without test code (set
+COUNT_TEST_CODE when the project's rule covers tests too): files in
 test folders and test files are skipped, and in Rust the lines from a `#[cfg(test)]`
 line to the end of the file are not counted. A file over MAX_LINES fails unless the
 baseline lists it with at least its current size. A baseline entry may only shrink:
@@ -31,6 +32,9 @@ BASELINE = Path("tools/ci/code-budgets-baseline.json")
 SOURCE = ("*.cs", "*.rs", "*.ts", "*.tsx", "*.js", "*.jsx", "*.mjs", "*.cjs", "*.py", "*.go")
 TEST = ("tests/*", "*/tests/*", "test/*", "*/test/*", "__tests__/*", "*/__tests__/*",
         "*Tests/*", "*.Tests/*", "*.test.*", "*.spec.*", "*_test.go", "test_*.py")
+# COUNT_TEST_CODE = True when the project rule covers test code too: test files and
+# folders are then measured, and Rust #[cfg(test)] modules count toward the file.
+COUNT_TEST_CODE = False
 EXCLUDE = ()  # for example ("src/parser/generated.rs",)
 
 
@@ -41,7 +45,7 @@ def tracked_files():
 
 def counted_lines(path):
     lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
-    if path.endswith(".rs"):
+    if path.endswith(".rs") and not COUNT_TEST_CODE:
         for i, line in enumerate(lines):
             if line.strip() == "#[cfg(test)]":
                 return i
@@ -53,7 +57,8 @@ def measure():
     for path in tracked_files():
         if not any(fnmatch.fnmatch(path, p) for p in SOURCE):
             continue
-        if any(fnmatch.fnmatch(path, p) for p in TEST + EXCLUDE):
+        skip = EXCLUDE if COUNT_TEST_CODE else TEST + EXCLUDE
+        if any(fnmatch.fnmatch(path, p) for p in skip):
             continue
         n = counted_lines(path)
         if n > MAX_LINES:

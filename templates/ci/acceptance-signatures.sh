@@ -30,12 +30,10 @@ read -r -a paths <<< "${ACCEPTANCE_PATHS:-tests/acceptance testkit}"
 signers="${ALLOWED_SIGNERS:-.github/test-agent.allowed_signers}"
 
 [ -s "$signers" ] || { echo "Allowed signers file $signers is missing or empty." >&2; exit 1; }
-git config gpg.format ssh
-git config gpg.ssh.allowedSignersFile "$signers"
-
 failed=0
 for commit in $(git rev-list "$base"..HEAD -- "${paths[@]}"); do
-  if git verify-commit "$commit" > /dev/null 2>&1; then
+  # -c instead of git config, so that a local run leaves the developer's .git/config alone.
+  if git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signers" verify-commit "$commit" > /dev/null 2>&1; then
     echo "ok      $commit $(git log -1 --format=%s "$commit")"
   else
     echo "UNSIGNED $commit $(git log -1 --format=%s "$commit")" >&2

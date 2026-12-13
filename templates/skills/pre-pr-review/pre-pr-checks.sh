@@ -18,6 +18,9 @@ mkdir -p "$out/logs"
 report="$out/checks.txt"
 : > "$report"
 
+# On Windows "python3" is often only the Store alias, so take the first interpreter that runs.
+PY=$(for p in python3 python py; do "$p" -c "" 2>/dev/null && { echo "$p"; break; }; done)
+
 # name|command. The examples are for a Rust workspace.
 CHECKS=(
   "build|cargo build --workspace --all-targets"
@@ -25,7 +28,7 @@ CHECKS=(
   "lint|cargo clippy --workspace --all-targets -- -D warnings"
   "format|cargo fmt --all -- --check"
   "dependencies and licences|cargo deny check licenses advisories bans sources"
-  "file length|python3 tools/ci/code-budgets.py"
+  "file length|$PY tools/ci/code-budgets.py"
 )
 TASK_ID='[A-Z]+-[0-9]+'                # task numbers of the project's tracker
 MAX_ADDED_BYTES=$((1024 * 1024))        # added files above this size are reported
