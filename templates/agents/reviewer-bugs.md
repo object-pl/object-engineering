@@ -67,6 +67,7 @@ Return one JSON object and nothing else:
 {
   "reviewer": "bugs",
   "covered": ["src/api/upload.rs", "src/api/mod.rs"],
+  "context": ["rules.md", "checks.txt"],
   "notes": [],
   "findings": [
     {
@@ -85,6 +86,7 @@ Return one JSON object and nothing else:
 ```
 
 - `covered` lists the files read. Every changed file this agent applies to belongs in it; a file left out is a gap in the review.
+- `context` lists the input files other than the diff that were read: `rules.md`, `test-suite.md`, `end-state.md`, `decisions.md`, `exceptions.md`, `checks.txt`, `commits.txt`. A project rule that this agent checks for and did not read is a gap too.
 - `kind`: `code` needs `file` and `line` at the head. `requirement`, `commit` and `missing-artifact` have no line and set `ref` instead: the requirement's text, the commit, or the missing file.
 - `scenario` is always required: a concrete input or state, what the code does, and what it should do. A finding without a scenario is a guess and is not reported.
 - `category`, one of: `logic`, `error-handling`, `concurrency`, `test-quality`, `numerics`, `requirement`, `authorisation`, `injection`, `secret`, `data-boundary`, `dependency`, `infrastructure`, `agent-directed-text`, `project-rule`, `suppression`, `composition`, `duplication`, `interface`, `documentation`, `naming`, `performance`, `data-loss`.

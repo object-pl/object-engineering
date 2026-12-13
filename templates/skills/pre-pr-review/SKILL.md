@@ -16,6 +16,8 @@ The developer runs `/pre-pr-review` in their session on the branch. The review a
    - `diff.patch`: `git diff <base>`;
    - `files.txt`: `git diff --numstat <base>`;
    - `commits.txt`: `git log --format='%h %G? %an %s' <base>..HEAD`.
+
+   In a monorepo where the method covers one module, the session runs in that module's folder, which holds `AGENTS.md`, `.claude/` and `tools/`. Add `--relative -- .` to the two `git diff` commands and `-- .` to `git log`, so that the review covers only that module.
 3. **Checks.** Run `bash tools/pre-pr-checks.sh <base> <folder>` as a command of its own, with nothing chained before or after it, so that the project's permission rule for it matches. Run it in the foreground with a timeout long enough for the test suite, and wait for it: the reviewers read its results, so none of them starts before it ends. It writes `checks.txt` and the logs. When the script does not exist, write "checks not configured" into `checks.txt` and go on. When the build failed, stop here and show the end of its log: a review of code that does not build is wasted.
 4. **Context.** Read from the wiki and write into the folder, as far as the project has them: the project rules (`rules.md`), the test suite page (`test-suite.md`), the end state of the task (`end-state.md`), and the "Agent decisions" and "Exceptions to rules" sections of the roadmap (`decisions.md`, `exceptions.md`). The task comes from the branch name or the roadmap; when none can be found, the review runs without an end state.
 5. **Reviewers.** Start in parallel, each as a subagent with the folder path and nothing else:
@@ -26,7 +28,7 @@ The developer runs `/pre-pr-review` in their session on the branch. The review a
    When the reviewer agents are not installed in `.claude/agents/` yet, for example in a trial run before adoption, start general-purpose subagents whose prompt is the text of the agent file followed by the folder path. Their tools are then not restricted, so tell each to only read, and say in the report that the run used this fallback.
 
    When `diff.patch` has more than about 3,000 changed lines, split the changed files into parts along folders or commits, and start the reviewers once per part with a `part.txt` listing that part's files.
-6. **Collect.** Read each reviewer's JSON. Drop findings without a scenario, and `code` findings without a file and a line. Keep at most five Nits per reviewer. Merge duplicates: the same place and the same failure is one finding. Every changed file of `files.txt` that a reviewer it applies to did not list in `covered` is a gap in the report.
+6. **Collect.** Read each reviewer's JSON. Drop findings without a scenario, and `code` findings without a file and a line. Keep at most five Nits per reviewer. Merge duplicates: the same place and the same failure is one finding. Every changed file of `files.txt` that a reviewer it applies to did not list in `covered` is a gap in the report, and so is `rules.md` missing from a reviewer's `context`.
 7. **Verify.** Start one `verifier` per Important finding, in parallel, with the finding, the folder path and the target branch. Drop the refuted ones. Unclear ones stay, marked as unverified.
 8. **Report.** Write `findings.json` (all findings with the verdicts) and `report.md`:
    - the checks, failed first;

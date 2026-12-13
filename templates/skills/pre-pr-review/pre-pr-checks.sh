@@ -6,6 +6,10 @@
 # Usage: tools/pre-pr-checks.sh <merge base> <output folder>
 # Writes <output folder>/checks.txt with one block per check and the full log of each
 # check to <output folder>/logs/. Exit code 0 when every check passed, 1 otherwise.
+# PRE_PR_SKIP is a regular expression of check names to skip on this machine, for example
+# PRE_PR_SKIP="gpu tests" where there is no GPU. Skipped checks are listed as skipped.
+# In a monorepo where the method covers one module, the script lives in that module and
+# every git command is limited to it with "-- .".
 set -u
 
 base=$1
@@ -31,6 +35,10 @@ failed=0
 for entry in "${CHECKS[@]}"; do
   name=${entry%%|*}
   cmd=${entry#*|}
+  if [ -n "${PRE_PR_SKIP:-}" ] && [[ "$name" =~ $PRE_PR_SKIP ]]; then
+    printf '## %s: skipped (PRE_PR_SKIP)\n\n' "$name" >> "$report"
+    continue
+  fi
   log="$out/logs/${name// /-}.log"
   bash -c "$cmd" > "$log" 2>&1
   rc=$?
@@ -46,15 +54,15 @@ done
 # Hygiene on what the branch adds, compared with the merge base.
 hygiene=$(
   # [T]ODO and [F]IXME keep this script from matching its own pattern; the script is also excluded.
-  git diff -U0 "$base" -- . ":(exclude)tools/pre-pr-checks.sh" | grep -E '^\+' | grep -vE '^\+\+\+ (a/|b/|/dev/null)' \
+  git diff -U0 --relative "$base" -- . ":(exclude)tools/pre-pr-checks.sh" | grep -E '^\+' | grep -vE '^\+\+\+ (a/|b/|/dev/null)' \
     | grep -P "\b(?:[T]ODO|[F]IXME)\b(?!\((?:$TASK_ID)\))" \
     | sed 's/^/TODO without a task number: /'
-  git diff --name-only --diff-filter=A "$base" | grep -E "$FORBIDDEN" \
+  git diff --name-only --relative --diff-filter=A "$base" -- . | grep -E "$FORBIDDEN" \
     | sed 's/^/file that does not belong in the repository: /'
-  git diff --name-only --diff-filter=A "$base" | while read -r f; do
+  git diff --name-only --relative --diff-filter=A "$base" -- . | while read -r f; do
     [ -f "$f" ] && [ "$(wc -c < "$f")" -gt "$MAX_ADDED_BYTES" ] && echo "added file over 1 MB: $f"
   done
-  git ls-files --others --exclude-standard | sed 's/^/untracked file, not in the review: /'
+  git ls-files --others --exclude-standard -- . | sed 's/^/untracked file, not in the review: /'
 )
 if [ -n "$hygiene" ]; then
   { echo "## hygiene: findings"; echo "$hygiene"; echo; } >> "$report"
