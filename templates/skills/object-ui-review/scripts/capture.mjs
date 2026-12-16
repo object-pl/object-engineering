@@ -21,6 +21,14 @@ const viewports = config.viewports ?? [
 ];
 const schemes = config.colorSchemes ?? ['light', 'dark'];
 const safeName = /^[A-Za-z0-9._-]+$/;
+const names = new Set();
+for (const view of config.views ?? []) {
+  if (!safeName.test(view.name ?? '') || names.has(view.name)) {
+    console.error(`view name missing, not allowed or repeated: ${view.name}`);
+    process.exit(2);
+  }
+  names.add(view.name);
+}
 
 const require = createRequire(join(process.cwd(), 'package.json'));
 function loadChromium() {
@@ -54,11 +62,13 @@ try {
       });
       const page = await context.newPage();
       for (const view of config.views) {
-        if (!safeName.test(view.name)) throw new Error(`view name not allowed: ${view.name}`);
         const key = `${view.name}--${viewport.name}--${scheme}`;
         const file = join('shots', `${key}.png`);
         try {
-          await page.goto(new URL(view.path, config.baseUrl).href, { waitUntil: config.waitUntil ?? 'networkidle' });
+          const requested = new URL(view.path, config.baseUrl);
+          const response = await page.goto(requested.href, { waitUntil: config.waitUntil ?? 'networkidle' });
+          if (response && response.status() >= 400) throw new Error(`HTTP ${response.status()}`);
+          if (new URL(page.url()).pathname !== requested.pathname) throw new Error(`redirected to ${new URL(page.url()).pathname}`);
           if (view.waitFor) await page.locator(view.waitFor).first().waitFor();
           const widths = await page.evaluate(() => ({
             scrollWidth: document.documentElement.scrollWidth,

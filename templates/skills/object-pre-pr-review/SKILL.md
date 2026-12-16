@@ -53,4 +53,4 @@ The review starts three to five agents plus one verifier per Important finding, 
 
 ## Provenance
 
-Source: object-rsi, `.agents/skills/object-pre-pr-review/`, commit 09605c2. Version 1. The files in `references/` are copies of `templates/agents/` in this repository; `tools/check-skill-copies.sh` fails when they differ. The procedure for both is in [the skills index](https://github.com/object-pl/object-engineering/blob/main/templates/skills/README.md).
+Source: object-rsi, `.agents/skills/object-pre-pr-review/`, commit 09605c2. Version 1. The files in `references/` are copies of `templates/agents/` in this repository; `python tools/check-skills.py` fails when they differ. The procedure for both is in [the skills index](https://github.com/object-pl/object-engineering/blob/main/templates/skills/README.md).

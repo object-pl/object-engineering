@@ -7,9 +7,11 @@ Usage: python tools/check-skills.py [path to a clone of the source repository]
 - Every relative link in a skill folder resolves inside that folder, so that the
   folder works when it is copied on its own into .claude/skills/.
 - The role files in object-pre-pr-review/references/ equal templates/agents/.
-- Every skill with a provenance line names a source path and a commit. Given a clone
-  of the source repository, the check lists commits made to that path after the
-  recorded commit: those are changes still to be ported.
+- Every skill has a row in templates/skills/README.md, and for a skill with a
+  provenance line the row's version and commit equal the provenance line's.
+- Every skill with a provenance line names its source paths and a commit. Given a
+  clone of the source repository, the check lists commits made to those paths after
+  the recorded commit: those are changes still to be ported.
 
 Exit code 0 when everything holds, 1 otherwise.
 """
@@ -24,7 +26,8 @@ SKILLS = ROOT / "templates" / "skills"
 AGENTS = ROOT / "templates" / "agents"
 COPIED_ROLES = SKILLS / "object-pre-pr-review" / "references"
 LINK = re.compile(r"\]\(([^)\s]+)\)")
-PROVENANCE = re.compile(r"^Source: ([\w.-]+), `([^`]+)`.*?commit ([0-9a-f]{7,40})\b", re.M)
+PROVENANCE = re.compile(r"^Source: ([\w.-]+), (.*?), commit ([0-9a-f]{7,40})\. Version (\d+)\.", re.M)
+INDEX_ROW = re.compile(r"^\| \[([\w-]+)\]\([\w-]+/SKILL\.md\) \|.*\| (\d+), [\w.-]+ ([0-9a-f]{7,40}) \|$", re.M)
 FIELD = re.compile(r"^([a-z-]+):(.*)$")
 
 problems = []
@@ -84,13 +87,14 @@ def check_source(source):
         match = PROVENANCE.search(skill_md.read_text(encoding="utf-8"))
         if not match:
             continue
-        _, path, commit = match.groups()
+        _, paths, commit, _ = match.groups()
+        paths = re.findall(r"`([^`]+)`", paths)
         result = subprocess.run(
-            ["git", "-C", str(source), "log", "--oneline", f"{commit}..HEAD", "--", path],
+            ["git", "-C", str(source), "log", "--oneline", f"{commit}..HEAD", "--", *paths],
             capture_output=True, text=True,
         )
         if result.returncode != 0:
-            problems.append(f"{skill_md}: cannot read {path} at {commit} in {source}: {result.stderr.strip()}")
+            problems.append(f"{skill_md}: cannot read {paths} at {commit} in {source}: {result.stderr.strip()}")
         elif result.stdout.strip():
             problems.append(f"{skill_md}: source changed after {commit}, port these commits:\n{result.stdout.rstrip()}")
 
@@ -100,6 +104,21 @@ for folder in sorted(p for p in SKILLS.iterdir() if p.is_dir()):
     if folder.name.startswith("object-") and (folder / "SKILL.md").is_file() and not PROVENANCE.search((folder / "SKILL.md").read_text(encoding="utf-8")):
         problems.append(f"{folder / 'SKILL.md'}: no provenance line")
 check_copies()
+
+
+def check_index():
+    rows = {name: (version, commit) for name, version, commit in INDEX_ROW.findall((SKILLS / "README.md").read_text(encoding="utf-8"))}
+    listed = re.findall(r"^\| \[([\w-]+)\]\(", (SKILLS / "README.md").read_text(encoding="utf-8"), re.M)
+    for skill_md in sorted(SKILLS.glob("*/SKILL.md")):
+        name = skill_md.parent.name
+        if name not in listed:
+            problems.append(f"{skill_md}: no row in templates/skills/README.md")
+        match = PROVENANCE.search(skill_md.read_text(encoding="utf-8"))
+        if match and rows.get(name) != (match.group(4), match.group(3)):
+            problems.append(f"{skill_md}: version and commit {match.group(4)}, {match.group(3)} differ from the index row {rows.get(name)}")
+
+
+check_index()
 if len(sys.argv) > 1:
     check_source(Path(sys.argv[1]))
 

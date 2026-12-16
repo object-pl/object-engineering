@@ -13,4 +13,4 @@ In the task tracker record the evidence and the next step; on the team wiki reco
 
 ## Provenance
 
-Source: object-rsi, `.agents/skills/object-rsi-experiment/SKILL.md` and the research protocol it references, commit 09605c2. Version 1. The protocol in `references/` keeps the method and drops the internal trial data and tools. The procedure against drift is in [the skills index](https://github.com/object-pl/object-engineering/blob/main/templates/skills/README.md).
+Source: object-rsi, `.agents/skills/object-rsi-experiment/SKILL.md` and `BADANIA.md` (the research protocol), commit 09605c2. Version 1. The protocol in `references/` keeps the method and drops the internal trial data and tools. The procedure against drift is in [the skills index](https://github.com/object-pl/object-engineering/blob/main/templates/skills/README.md).

@@ -12,12 +12,12 @@ The review starts from the user's task and the path the user takes through the i
 
 Use the project's own Playwright setup when it has one: a test build, an in-memory or seeded test database, a fake account and stubs for external services. Screens are filled with synthetic data only.
 
-When the project has no capture of its own, use [scripts/capture.mjs](scripts/capture.mjs). It opens every view of a views file at each viewport and colour scheme, saves the screenshots, and writes `manifest.json` with the SHA-256 of each image and the page and viewport widths. [scripts/views.example.json](scripts/views.example.json) shows the format. It needs `playwright` or `@playwright/test` installed in the project and a running application:
+When the project has no capture of its own, use [scripts/capture.mjs](scripts/capture.mjs). It opens every view of a views file at each viewport and colour scheme, saves the screenshots, and writes `manifest.json` with the SHA-256 of each image and the page and viewport widths. A view that answers with an HTTP error or redirects elsewhere (an expired login, for example) is recorded as failed, not captured. [scripts/views.example.json](scripts/views.example.json) shows the format. It needs `playwright` or `@playwright/test` installed in the project and a running application. Run it from the project folder; with the skill installed in `.claude/skills/object-ui-review/`:
 
 ```bash
-node <skill folder>/scripts/capture.mjs views.json .ui-review/before
-node <skill folder>/scripts/capture.mjs views.json .ui-review/after
-node <skill folder>/scripts/compare.mjs .ui-review/before/manifest.json .ui-review/after/manifest.json
+node .claude/skills/object-ui-review/scripts/capture.mjs views.json .ui-review/before
+node .claude/skills/object-ui-review/scripts/capture.mjs views.json .ui-review/after
+node .claude/skills/object-ui-review/scripts/compare.mjs .ui-review/before/manifest.json .ui-review/after/manifest.json
 ```
 
 [scripts/compare.mjs](scripts/compare.mjs) lists the views that are new, changed, unchanged and missing between two manifests. With `--repeat` it exits with 1 when anything changed, which is the repeatability check below.
