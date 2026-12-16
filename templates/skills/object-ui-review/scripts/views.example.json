@@ -1,0 +1,15 @@
+{
+  "baseUrl": "http://localhost:5173",
+  "storageState": null,
+  "waitUntil": "networkidle",
+  "viewports": [
+    { "name": "phone", "width": 390, "height": 844, "isMobile": true, "hasTouch": true },
+    { "name": "desktop", "width": 1440, "height": 900 }
+  ],
+  "colorSchemes": ["light", "dark"],
+  "views": [
+    { "name": "sign-in", "path": "/login", "waitFor": "form" },
+    { "name": "settings", "path": "/settings", "fullPage": true },
+    { "name": "calendar-week", "path": "/calendar?week=2026-01-05" }
+  ]
+}
