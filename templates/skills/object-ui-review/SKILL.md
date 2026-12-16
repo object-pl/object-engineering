@@ -61,4 +61,4 @@ On the task, check the assignee, the version, the evidence and the remaining blo
 
 ## Provenance
 
-Source: object-rsi, `.agents/skills/object-ui-review/SKILL.md`, commit 09605c2. Version 1. The source drives the review through internal scripts and boards; this copy keeps the review rules and replaces those scripts with `scripts/`. The procedure against drift is in [the skills index](https://github.com/object-pl/object-engineering/blob/main/templates/skills/README.md).
+Source: the team's internal skill library, `.agents/skills/object-ui-review/SKILL.md`, commit 09605c2. Version 1. The source drives the review through internal scripts and boards; this copy keeps the review rules and replaces those scripts with `scripts/`. The procedure against drift is in [the skills index](../README.md).

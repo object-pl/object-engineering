@@ -4,8 +4,8 @@ Usage: python tools/check-skills.py [path to a clone of the source repository]
 
 - Every SKILL.md has frontmatter whose name equals its folder and whose name and
   description are one plain line each.
-- Every relative link in a skill folder resolves inside that folder, so that the
-  folder works when it is copied on its own into .claude/skills/.
+- Every relative link in a skill folder resolves inside this repository. Links to
+  files the skill needs at run time (scripts/, references/) stay inside its folder.
 - The role files in object-pre-pr-review/references/ equal templates/agents/.
 - Every skill has a row in templates/skills/README.md, and for a skill with a
   provenance line the row's version and commit equal the provenance line's.
@@ -26,8 +26,8 @@ SKILLS = ROOT / "templates" / "skills"
 AGENTS = ROOT / "templates" / "agents"
 COPIED_ROLES = SKILLS / "object-pre-pr-review" / "references"
 LINK = re.compile(r"\]\(([^)\s]+)\)")
-PROVENANCE = re.compile(r"^Source: ([\w.-]+), (.*?), commit ([0-9a-f]{7,40})\. Version (\d+)\.", re.M)
-INDEX_ROW = re.compile(r"^\| \[([\w-]+)\]\([\w-]+/SKILL\.md\) \|.*\| (\d+), [\w.-]+ ([0-9a-f]{7,40}) \|$", re.M)
+PROVENANCE = re.compile(r"^Source: ([^`\n]+?), (`.*?), commit ([0-9a-f]{7,40})\. Version (\d+)\.", re.M)
+INDEX_ROW = re.compile(r"^\| \[([\w-]+)\]\([\w-]+/SKILL\.md\) \|.*\| (\d+), [^|]*?([0-9a-f]{7,40}) \|$", re.M)
 FIELD = re.compile(r"^([a-z-]+):(.*)$")
 
 problems = []
@@ -69,8 +69,10 @@ def check_skill(folder):
             resolved = (md.parent / target.split("#")[0]).resolve()
             if not resolved.exists():
                 problems.append(f"{md}: link does not resolve: {target}")
-            elif folder.resolve() not in [resolved, *resolved.parents]:
-                problems.append(f"{md}: link leaves the skill folder: {target}")
+            elif ROOT not in resolved.parents:
+                problems.append(f"{md}: link leaves the repository: {target}")
+            elif re.match(r"^(\./)?(scripts|references)/", target) and folder.resolve() not in resolved.parents:
+                problems.append(f"{md}: run-time file outside the skill folder: {target}")
 
 
 def check_copies():
